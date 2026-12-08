@@ -23,7 +23,7 @@ superuser: true
 highlight_name: true
 
 # Role/position/tagline
-role: PhD Researcher | Master of Physics
+role: Physics Teacher | Cambridge PhD
 
 # Organizations/Affiliations to display in Biography blox
 organizations:
@@ -34,7 +34,7 @@ organizations:
 # Need to use another icon? Simply download the SVG icon to your `assets/media/icons/` folder.
 profiles:
   - icon: at-symbol
-    url: 'mailto:jjf@cam.ac.uk'
+    url: 'mailto:jjf44@cantab.ac.uk'
     label: E-mail Me
   - icon: brands/github
     url: https://github.com/jjfaulkner
@@ -71,12 +71,25 @@ education:
       Carried out Master's project on spintronic devices.
 
 work:
+  - position: Cofounder at Vertex Learning
+    company_name: Vertex Learning
+    company_url: 'https://learnwithvertex.com/'
+    date_start: 2026-07-01
+    date_end: ''
+    summary: |2-
+      Building tools that redefine learning.
+  - position: Teacher of Physics
+    company_name: The Leys School
+    date_start: 2026-01-01
+    date_end: ''
+    summary: |2-
+      Teaching GCSE and A-Level Physics.
   - position: Research Scientist
     company_name: Radiela
     company_url: 'https://radiela.com/'
     icon: ''
-    date_start: 2020-01-01
-    date_end: ''
+    date_start: 2024-04-01
+    date_end: '2024-12-01'
     summary: |2-
       Leading research on AI for drug discovery.
   # - position: AI Research Intern
@@ -93,33 +106,24 @@ work:
 skills:
   - name: Technical Skills
     items:
-      - name: Python & PyTorch
+      - name: Python
         description: ''
-        percent: 95
         icon: code-bracket
       - name: Machine Learning
         description: ''
-        percent: 100
         icon: chart-bar
-      - name: Cloud Computing (AWS/GCP)
-        description: ''
-        percent: 85
-        icon: cloud
   - name: Hobbies
     color: '#eeac02'
     color_border: '#f0bf23'
     items:
-      - name: Hiking in the Rockies
+      - name: Exploring the Outdoors
         description: ''
-        percent: 80
         icon: person-simple-walk
-      - name: Building Custom PCs
+      - name: Building things
         description: ''
-        percent: 90
         icon: cpu-chip
-      - name: Sci-Fi Reading
+      - name: Reading
         description: ''
-        percent: 70
         icon: book-open
 
 languages:
@@ -157,4 +161,4 @@ awards:
   #     Recognized for contributions to scaling laws in deep learning.
 ---
 
-Private tutor with 4 years' experience. Interested in analytical and computational methods for education and the environment.
+Physics teacher and ed-tech cofounder with an interest in understanding learning through analytical and computational methods.
