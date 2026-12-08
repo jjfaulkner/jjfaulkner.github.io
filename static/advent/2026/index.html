@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics Advent Calendar 2026</title>
+<meta name="description" content="Twenty-four physics problems, one behind each door, from 1 to 24 December.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c1a16;
+    --bg-2: #112620;
+    --panel: rgba(255,255,255,0.04);
+    --panel-hi: rgba(255,255,255,0.07);
+    --line: rgba(255,255,255,0.10);
+    --text: #eef2ee;
+    --muted: #9fb3aa;
+    --gold: #e0b96f;
+    --gold-soft: rgba(224,185,111,0.18);
+    --berry: #c2505a;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: "Inter", system-ui, -apple-system, Segoe UI, sans-serif;
+    color: var(--text);
+  }
+  html {
+    min-height: 100%;
+    background-color: var(--bg);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(224,185,111,0.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 100%, rgba(194,80,90,0.07), transparent 60%),
+      linear-gradient(180deg, var(--bg-2), var(--bg)) var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 56px 24px 72px; }
+
+  header { text-align: center; margin-bottom: 40px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold);
+  }
+  .kicker::before, .kicker::after { content: ""; width: 28px; height: 1px; background: var(--gold); opacity: .5; }
+  h1 {
+    font-family: "Fraunces", Georgia, serif; font-weight: 600;
+    font-size: clamp(34px, 6vw, 58px); line-height: 1.05; margin: 14px 0 14px; letter-spacing: -0.01em;
+  }
+  h1 em { font-style: normal; color: var(--gold); }
+  .lede { max-width: 580px; margin: 0 auto; color: var(--muted); font-size: 16px; line-height: 1.6; }
+
+  .status {
+    display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 26px;
+  }
+  .pill {
+    font-size: 13px; color: var(--muted); padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel);
+  }
+  .pill strong { color: var(--text); font-weight: 600; }
+
+  /* Calendar grid */
+  .grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px;
+    perspective: 1200px;
+  }
+  @media (max-width: 860px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 520px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; } .wrap { padding-top: 40px; } }
+
+  .door {
+    position: relative; aspect-ratio: 1 / 1.08; border-radius: var(--radius);
+    border: 1px solid var(--line); background: var(--panel);
+    color: inherit; font: inherit; cursor: pointer; padding: 0;
+    transition: transform .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease;
+    overflow: hidden; text-align: left;
+  }
+  .door .num {
+    position: absolute; left: 14px; top: 10px;
+    font-family: "Fraunces", Georgia, serif; font-weight: 600;
+    font-size: clamp(28px, 4.2vw, 42px); line-height: 1;
+  }
+  .door .meta {
+    position: absolute; left: 14px; right: 14px; bottom: 12px;
+    font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .door .meta svg { width: 13px; height: 13px; flex: none; }
+
+  /* little ornament string in the corner */
+  .door .orn {
+    position: absolute; right: 16px; top: 0; width: 1px; height: 22px; background: var(--line);
+  }
+  .door .orn::after {
+    content: ""; position: absolute; left: -5px; top: 20px; width: 11px; height: 11px; border-radius: 50%;
+    background: transparent; border: 1px solid var(--line);
+  }
+
+  /* Locked */
+  .door.locked { cursor: not-allowed; }
+  .door.locked .num { color: rgba(255,255,255,0.28); }
+  .door.locked::before {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(255,255,255,0.015) 10px 11px);
+  }
+
+  /* Available (today or past, unopened) */
+  .door.ready { border-color: rgba(224,185,111,0.45); background: linear-gradient(160deg, rgba(224,185,111,0.12), rgba(255,255,255,0.03)); }
+  .door.ready .num { color: var(--gold); }
+  .door.ready .meta { color: #d8c49c; }
+  .door.ready .orn::after { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 12px rgba(224,185,111,.7); }
+  .door.ready:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0,0,0,.35), 0 0 0 1px rgba(224,185,111,.35); }
+
+  .door.today { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 28px rgba(224,185,111,0.25); }
+  .door.today .orn::after { background: var(--berry); border-color: var(--berry); box-shadow: 0 0 12px rgba(194,80,90,.8); animation: twinkle 2.4s ease-in-out infinite; }
+  @keyframes twinkle { 50% { opacity: .45; } }
+
+  /* Opened */
+  .door.opened { background: var(--panel-hi); }
+  .door.opened .num { color: var(--text); }
+  .door.opened .orn::after { background: #6fa58a; border-color: #6fa58a; }
+  .door.opened:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.22); }
+
+  .door:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  .door.shake { animation: shake .4s ease; }
+  @keyframes shake { 20%,60% { transform: translateX(-4px); } 40%,80% { transform: translateX(4px); } }
+
+  /* the swinging door panel used when opening */
+  .flap {
+    position: absolute; inset: 0; border-radius: var(--radius);
+    background: linear-gradient(160deg, #2a3e35, #1a2b25);
+    border: 1px solid rgba(224,185,111,.5);
+    transform-origin: left center; z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Fraunces", Georgia, serif; font-size: 40px; color: var(--gold);
+    animation: swing .7s cubic-bezier(.6,.05,.3,1) forwards;
+    backface-visibility: hidden;
+  }
+  @keyframes swing { to { transform: rotateY(-105deg); opacity: .0; } }
+
+  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+  /* Modal */
+  dialog {
+    width: min(900px, calc(100vw - 32px)); max-height: calc(100vh - 40px);
+    padding: 0; border: 1px solid var(--line); border-radius: 20px;
+    background: #10211c; color: var(--text);
+    box-shadow: 0 30px 80px rgba(0,0,0,.6);
+  }
+  dialog::backdrop { background: rgba(4,10,8,.72); backdrop-filter: blur(4px); }
+  dialog[open] { animation: rise .35s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+
+  .m-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 20px 24px; border-bottom: 1px solid var(--line);
+  }
+  .m-head .day { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+  .m-head h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 26px; margin: 4px 0 0; }
+  .close {
+    flex: none; width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--panel); color: var(--text);
+    cursor: pointer; font-size: 20px; line-height: 1;
+  }
+  .close:hover { background: var(--panel-hi); }
+  .m-body { padding: 22px 24px 26px; overflow: auto; max-height: calc(100vh - 140px); }
+
+  .q-img {
+    background: #fff; border-radius: 12px; padding: 14px; display: block;
+  }
+  .q-img img { display: block; width: 100%; height: auto; }
+
+  .think {
+    margin: 20px 0 0; padding: 14px 16px; border-radius: 12px;
+    background: var(--gold-soft); color: #f1e2c2; font-size: 14px; line-height: 1.55;
+  }
+
+  .hints { margin-top: 22px; }
+  .hints h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  .hint {
+    display: flex; gap: 14px; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--panel); margin-bottom: 10px;
+    font-size: 15px; line-height: 1.6; animation: rise .3s ease;
+  }
+  .hint .n {
+    flex: none; width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 12px; font-weight: 600;
+    background: var(--gold); color: #1b1408;
+  }
+  .hint-btn {
+    margin-top: 4px; padding: 11px 18px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(224,185,111,.5); background: transparent; color: var(--gold);
+    font: 500 14px "Inter", sans-serif;
+  }
+  .hint-btn:hover { background: var(--gold-soft); }
+  .hint-btn[disabled] { opacity: .5; cursor: default; background: transparent; }
+  .hint-note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+  .wrapping { text-align: center; padding: 40px 10px; color: var(--muted); line-height: 1.6; }
+  .wrapping .big { font-family: "Fraunces", Georgia, serif; font-size: 24px; color: var(--text); margin-bottom: 6px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="kicker">Physics Advent 2026</div>
+    <h1>Twenty-four problems<br>to think <em>deeply</em> about</h1>
+    <p class="lede">A new physics problem behind each door, one every day from 1 to 24 December. There's no answer box, just you, a pencil and a bit of thinking time. If you get stuck, the hints will nudge you along without giving it away.</p>
+    <div class="status">
+      <span class="pill" id="pill-date"></span>
+      <span class="pill" id="pill-open"></span>
+    </div>
+  </header>
+
+  <main class="grid" id="grid" aria-label="Advent calendar doors"></main>
+
+  <footer>Each door unlocks at midnight on its date, by your own clock.<br>Merry Christmas, and happy problem solving.</footer>
+</div>
+
+<dialog id="modal" aria-labelledby="m-title">
+  <div class="m-head">
+    <div>
+      <div class="day" id="m-day"></div>
+      <h2 id="m-title"></h2>
+    </div>
+    <button class="close" id="m-close" aria-label="Close">×</button>
+  </div>
+  <div class="m-body" id="m-body"></div>
+</dialog>
+
+<script>
+/* ===================== CONFIG ===================== */
+const YEAR = 2026;
+const MONTH = 11;          // 0-based: 11 = December
+const PREVIEW = false;     // set true while testing to unlock every door
+
+// One entry per day. Add new days by dropping qN.png next to this file
+// and adding an entry here. Hints are revealed one at a time.
+const PROBLEMS = {
+  1: {
+    title: "Waves in a glass block",
+    image: "q1.png",
+    hints: [
+      "Start with the air. How many whole wavelengths fit into a length t? Write it in terms of t and λ.",
+      "When light enters the glass its frequency stays the same. If its speed falls by a factor of n, what must happen to its wavelength?",
+      "Now count the waves in the same length t inside the glass. The question wants the <em>extra</em> waves compared with air, divided by the number in air."
+    ]
+  },
+  2: {
+    title: "A slit under water",
+    image: "q2.png",
+    hints: [
+      "What decides how much a wave spreads out after passing through a gap? Think about how the wavelength compares with the width of the gap.",
+      "When light passes from air into water, which of its speed, frequency and wavelength change, and which stay fixed?",
+      "Water has a refractive index of about 1.33. The slit itself hasn't changed size."
+    ]
+  },
+  3: {
+    title: "Echoes in a bigger room",
+    image: "q3.png",
+    hints: [
+      "Read carefully: the rooms are of <em>identical shape</em>. If one room is ten times longer, what does that tell you about its width and height?",
+      "If every length in a shape is multiplied by the same factor, how does its volume scale? How does its surface area scale?",
+      "The walls are the same material, so α doesn't change. Put your two scale factors into T = kV / αA."
+    ]
+  },
+  4: {
+    title: "A fish-eye view",
+    image: "q4.png",
+    hints: [
+      "Light arriving from the entire hemisphere above the water gets squeezed into a cone below the surface. What sets the half-angle of that cone?",
+      "A ray skimming along the surface (90° to the normal in air) refracts into the water at the critical angle.",
+      "The fish sees the full hemisphere when the edge of its cone just reaches the rim of the tank. Sketch the right-angled triangle formed by the fish's eye, the centre of the surface and the rim. Which sides do you know?"
+    ]
+  },
+  5: {
+    title: "The units of μ₀",
+    image: "q5.png",
+    hints: [
+      "Rearrange c = 1/√(ε₀μ₀) to make μ₀ the subject.",
+      "You'll need the units of c² and the units of ε₀. Express the newton in base SI units (kg, m, s).",
+      "Combine the powers carefully. Keep the coulomb as it is, since every answer option uses C rather than A·s."
+    ]
+  },
+  6: {
+    title: "Ripples spreading out",
+    image: "q6.png",
+    hints: [
+      "If r becomes four times bigger, by what factor does the energy per unit length of the wavefront change?",
+      "Energy is proportional to A². If you know how the energy changes, how must the amplitude change?",
+      "Be careful not to stop halfway: going from energy back to amplitude needs one more step."
+    ]
+  },
+  7: {
+    title: "How big is the Sun?",
+    image: "q7.png",
+    hints: [
+      "For small angles, the angle (in radians) ≈ the object's diameter divided by its distance.",
+      "You need two rough numbers: the Sun's diameter (about 100 times Earth's) and the Earth–Sun distance (about 150 million km).",
+      "Sanity check: the Moon and the Sun look almost the same size in the sky, which is why total eclipses are possible. Remember to convert radians to degrees at the end."
+    ]
+  },
+  8: {
+    title: "The caesium second",
+    image: "q8.png",
+    hints: [
+      "If there are 9 192 631 770 periods in one second, what is the frequency of the radiation?",
+      "Which equation links the speed of a wave, its frequency and its wavelength? This is electromagnetic radiation, so what speed does it travel at?",
+      "Before you choose, check the order of magnitude. Which part of the electromagnetic spectrum have you landed in?"
+    ]
+  },
+  9: {
+    title: "Diffraction through a hole",
+    image: "q9.png",
+    hints: [
+      "There are two separate effects to consider. First: if the diameter of the hole is halved, what happens to its area, and so to the power that gets through?",
+      "Second: the beam's width doubles. The beam is circular, so what happens to the area of screen that the light is spread over?",
+      "Intensity is power per unit area. Combine both changes."
+    ]
+  }
+};
+
+// Scrambled layout, like a real advent calendar
+const ORDER = [7,15,2,20,11,4, 18,9,23,1,13,6, 3,22,10,16,24,8, 12,5,19,14,21,17];
+
+/* ===================== STATE ===================== */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const KEY_OPENED = "physics-advent-" + YEAR + "-opened";
+const KEY_HINTS  = "physics-advent-" + YEAR + "-hints";
+let opened = new Set(store.get(KEY_OPENED, []));
+let hintsShown = store.get(KEY_HINTS, {});
+
+function now() { return new Date(); }
+
+function isUnlocked(day) {
+  if (PREVIEW) return true;
+  const unlock = new Date(YEAR, MONTH, day, 0, 0, 0);
+  return now() >= unlock;
+}
+function todayDay() {
+  const d = now();
+  return (d.getFullYear() === YEAR && d.getMonth() === MONTH) ? d.getDate() : null;
+}
+function daysUntil(day) {
+  const unlock = new Date(YEAR, MONTH, day);
+  const t = now(); const startToday = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  return Math.round((unlock - startToday) / 86400000);
+}
+
+/* ===================== RENDER ===================== */
+const ICON_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const ICON_STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.6L21 9.3l-5 4.4 1.6 6.8L12 17l-5.6 3.5L8 13.7 3 9.3l6.4-.7z"/></svg>';
+const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L19 7"/></svg>';
+
+const grid = document.getElementById("grid");
+
+function render() {
+  grid.innerHTML = "";
+  const today = todayDay();
+  ORDER.forEach(day => {
+    const b = document.createElement("button");
+    b.className = "door";
+    b.dataset.day = day;
+    const unlocked = isUnlocked(day);
+    let meta, label;
+    if (!unlocked) {
+      b.classList.add("locked");
+      const n = daysUntil(day);
+      meta = ICON_LOCK + (n === 1 ? "Tomorrow" : "In " + n + " days");
+      label = "Day " + day + ", locked, opens on " + day + " December";
+      b.setAttribute("aria-disabled", "true");
+    } else if (opened.has(day)) {
+      b.classList.add("opened");
+      meta = ICON_CHECK + "Opened";
+      label = "Day " + day + ", opened";
+    } else {
+      b.classList.add("ready");
+      meta = ICON_STAR + (day === today ? "Today" : "Open me");
+      label = "Day " + day + ", ready to open";
+    }
+    if (day === today && unlocked) b.classList.add("today");
+    b.setAttribute("aria-label", label);
+    b.innerHTML = '<span class="orn"></span><span class="num">' + day + '</span><span class="meta">' + meta + '</span>';
+    b.addEventListener("click", () => onDoor(day, b));
+    grid.appendChild(b);
+  });
+
+  const t = now();
+  document.getElementById("pill-date").innerHTML =
+    "Today: <strong>" + t.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "long" }) + "</strong>";
+  const available = ORDER.filter(isUnlocked).length;
+  document.getElementById("pill-open").innerHTML =
+    "<strong>" + opened.size + "</strong> of " + available + " available doors opened";
+}
+
+function onDoor(day, el) {
+  if (!isUnlocked(day)) {
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    return;
+  }
+  const first = !opened.has(day);
+  if (first && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const flap = document.createElement("div");
+    flap.className = "flap"; flap.textContent = day;
+    el.appendChild(flap);
+    setTimeout(() => showDay(day), 520);
+  } else {
+    showDay(day);
+  }
+  opened.add(day);
+  store.set(KEY_OPENED, [...opened]);
+}
+
+/* ===================== MODAL ===================== */
+const modal = document.getElementById("modal");
+const mBody = document.getElementById("m-body");
+
+function showDay(day) {
+  const p = PROBLEMS[day];
+  document.getElementById("m-day").textContent = day + " December";
+  if (!p) {
+    document.getElementById("m-title").textContent = "Still being wrapped";
+    mBody.innerHTML = '<div class="wrapping"><div class="big">This one isn\'t ready yet</div>Today\'s problem is still under the tree. Check back a little later.</div>';
+  } else {
+    document.getElementById("m-title").textContent = p.title;
+    mBody.innerHTML =
+      '<figure class="q-img" style="margin:0"><img src="' + p.image + '" alt="Physics problem for ' + day + ' December: ' + p.title + '"></figure>' +
+      '<div class="think">Give it a proper go before reaching for a hint. Sketch a diagram, estimate, check your units. Struggling a little is where the learning happens.</div>' +
+      '<section class="hints"><h3>Hints</h3><div id="hint-list"></div>' +
+      '<button class="hint-btn" id="hint-btn"></button><div class="hint-note" id="hint-note"></div></section>';
+    drawHints(day);
+  }
+  if (!modal.open) modal.showModal();
+  render();
+}
+
+function drawHints(day) {
+  const p = PROBLEMS[day];
+  const shown = hintsShown[day] || 0;
+  const list = document.getElementById("hint-list");
+  list.innerHTML = p.hints.slice(0, shown).map((h, i) =>
+    '<div class="hint"><span class="n">' + (i + 1) + '</span><div>' + h + '</div></div>').join("");
+  const btn = document.getElementById("hint-btn");
+  const note = document.getElementById("hint-note");
+  if (shown < p.hints.length) {
+    btn.disabled = false;
+    btn.textContent = shown === 0 ? "I'm stuck: show a hint" : "Show hint " + (shown + 1) + " of " + p.hints.length;
+    note.textContent = shown === 0 ? "Hints are revealed one at a time." : "";
+    btn.onclick = () => {
+      hintsShown[day] = shown + 1;
+      store.set(KEY_HINTS, hintsShown);
+      drawHints(day);
+    };
+  } else {
+    btn.disabled = true;
+    btn.textContent = "That's all the hints";
+    note.textContent = "No answers here. Talk it through with someone, or sleep on it and come back tomorrow.";
+  }
+}
+
+document.getElementById("m-close").addEventListener("click", () => modal.close());
+modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
+
+render();
+// Refresh at midnight so a door unlocks while the page is open
+setInterval(render, 60 * 1000);
+
+/* ===================== SNOW ===================== */
+(function () {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.getElementById("snow"), ctx = c.getContext("2d");
+  let w, h, flakes;
+  function size() {
+    const dpr = window.devicePixelRatio || 1;
+    w = innerWidth; h = innerHeight;
+    c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(90, w * h / 18000));
+    flakes = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 1.6 + 0.4, s: Math.random() * 0.35 + 0.15,
+      d: Math.random() * Math.PI * 2, o: Math.random() * 0.45 + 0.15
+    }));
+  }
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    for (const f of flakes) {
+      f.y += f.s; f.d += 0.006; f.x += Math.sin(f.d) * 0.25;
+      if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255," + f.o + ")"; ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener("resize", size); size(); tick();
+})();
+</script>
+</body>
+</html>

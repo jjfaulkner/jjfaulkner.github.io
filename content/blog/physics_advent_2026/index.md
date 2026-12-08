@@ -24,6 +24,12 @@ Try a new problem every day! Each day, you should try your best to think about t
 
 No answers, no Googling, and definitely no AI. Treat this as an exercise in developing your attention span: put pen to paper, draw a diagram, and do some proper thinking. Hopefully you will sit with some of these problems for several days - that's what science is all about.
 
+## The calendar
+
+A new door opens every day from 1 to 24 December. Each one has a problem behind it, plus a few hints if you get properly stuck.
+
+**[Open the Physics Advent Calendar 2026 →](/advent/2026/)**
+
 
 
 ## License
