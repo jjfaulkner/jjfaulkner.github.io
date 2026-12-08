@@ -20,9 +20,9 @@ tags:
 
 ## Instructions
 
-Try a new problem every day! Each day, you should try your best to think about the problem properly. Sit with it for a while and consider it over your morning cuppa. Think about it for a while. Them come back to it at lunch time. Any ideas now? Maybe come back to it later. 
+Try a new problem every day! Each day, you should try your best to think about the problem properly. Sit with it for a while and consider it over your morning cuppa. Think about it for a while. Then come back to it at lunch time. Any ideas now? Try a few different ideas, and maybe try again later on.
 
-No answers, no Googling, and definitely no AI. Treat this as an exercise in developing your attention span: put pen to paper, draw a diagram, and do some proper thinking. Hopefully you will sit with some of these problems for several days - that's what science is all about.
+No model answers, no Googling, and definitely no AI. Treat this as an exercise in developing your attention span: put pen to paper, draw a diagram, and do some proper thinking. Hopefully you will sit with some of these problems for several days - that's what science is all about.
 
 ## The calendar
 
