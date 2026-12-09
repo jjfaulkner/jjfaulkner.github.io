@@ -6,7 +6,7 @@ date: 2026-12-09
 # Featured image
 # Place an image named `featured.jpg/png` in this page's folder and customize its options here.
 image:
-  caption: 'The Christmas Quiz'
+  caption: 'Can you spot the tree?'
 
 authors:
   - admin
