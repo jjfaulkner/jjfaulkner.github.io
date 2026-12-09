@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Great Christmas Physics Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b2f23; --bg2:#123f2f; --panel:rgba(255,248,231,.07); --panel2:rgba(255,248,231,.13);
+  --cream:#fff8e7; --muted:#cfe3d6; --red:#d6453a; --red2:#a8281f; --gold:#f4c542; --gold2:#e0a91a;
+  --green:#3fae6a; --ice:#9fd8ff;
+  --title:'Mountains of Christmas', 'Georgia', serif;
+  --body:'Nunito', 'Segoe UI', system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  font-family:var(--body); color:var(--cream);
+  background:radial-gradient(ellipse at 50% -10%, #1d5a42 0%, var(--bg) 55%, #071d16 100%);
+  font-size:clamp(16px, 1.45vw, 30px);
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column}
+#stage{flex:1;overflow:auto;padding:1.2em 2.2em 1em;display:flex;flex-direction:column}
+h1,h2,.fancy{font-family:var(--title);font-weight:700;letter-spacing:.02em}
+h1{font-size:3.6em;margin:.1em 0;color:var(--gold);text-shadow:0 4px 0 var(--red2),0 8px 24px rgba(0,0,0,.5);text-align:center;line-height:1.05}
+h2{font-size:2.4em;margin:.2em 0;color:var(--gold)}
+.sub{color:var(--muted);text-align:center;font-size:1.1em}
+button{font-family:var(--body);font-weight:900;font-size:1em;border:0;border-radius:.6em;padding:.55em 1.1em;cursor:pointer;color:var(--cream);background:var(--panel2);transition:transform .08s, background .2s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(1px)}
+.btn-red{background:linear-gradient(var(--red),var(--red2));box-shadow:0 4px 0 #6e140e}
+.btn-gold{background:linear-gradient(var(--gold),var(--gold2));color:#3a2600;box-shadow:0 4px 0 #8c6400}
+.btn-green{background:linear-gradient(#45b873,#2b8a50);box-shadow:0 4px 0 #17532e}
+.btn-ghost{background:transparent;border:2px solid rgba(255,248,231,.35)}
+.big{font-size:1.35em;padding:.6em 1.5em}
+.row{display:flex;gap:.8em;align-items:center;flex-wrap:wrap}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:.8em}
+.card{background:var(--panel);border:1px solid rgba(255,248,231,.15);border-radius:1em;padding:1em 1.4em}
+
+/* Header */
+.qhead{display:flex;align-items:center;gap:1em;margin-bottom:.6em;padding-right:6.5em}
+.chip{display:inline-flex;align-items:center;gap:.4em;background:var(--panel2);border-radius:99em;padding:.25em .9em;font-weight:900;white-space:nowrap}
+.chip.gold{background:var(--gold);color:#3a2600}
+.chip.red{background:var(--red)}
+.spacer{flex:1}
+.qbody{display:flex;gap:1.6em;flex:1;min-height:0}
+.qmain{flex:1;display:flex;flex-direction:column;gap:.8em;min-width:0}
+.qtext{font-size:1.6em;font-weight:700;line-height:1.3}
+.qside{width:15em;display:flex;flex-direction:column;align-items:center;gap:.7em}
+.fig{background:rgba(0,0,0,.18);border-radius:.8em;padding:.5em;align-self:flex-start;max-width:100%}
+.fig svg{display:block;max-width:100%;height:auto;max-height:34vh;width:auto}
+.revealed .fig svg{max-height:22vh}
+.revealed .opt{padding:.35em .8em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+.opt{display:flex;gap:.7em;align-items:center;background:var(--panel2);border-radius:.8em;padding:.55em .9em;font-size:1.2em;font-weight:700;border:3px solid transparent;transition:all .3s}
+.opt .L{flex:none;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;background:var(--red);font-weight:900}
+.opt.right{border-color:var(--gold);background:rgba(244,197,66,.25);transform:scale(1.03)}
+.opt.wrong{opacity:.35}
+.order-items{display:flex;flex-wrap:wrap;gap:.6em}
+.order-items .opt{flex:0 0 auto}
+.golden{background:linear-gradient(90deg,#f4c54233,#f4c54211);border:2px solid var(--gold);border-radius:.8em;padding:.3em .9em;font-weight:900;color:var(--gold)}
+.howto-answer{color:var(--muted);font-style:italic}
+
+/* Timer */
+.timer{position:relative;width:9em;height:9em}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .num{position:absolute;inset:0;display:grid;place-items:center;font-size:3em;font-weight:900}
+.timer.low .num{color:var(--red);animation:pulse .5s infinite alternate}
+.timer.done .num{font-size:1.35em;text-align:center;line-height:1.1;color:var(--gold)}
+@keyframes pulse{to{transform:scale(1.12)}}
+
+/* Reveal */
+.answer{background:linear-gradient(90deg,rgba(244,197,66,.28),rgba(244,197,66,.08));border-left:.35em solid var(--gold);border-radius:.6em;padding:.6em 1em;font-size:1.45em;font-weight:900;animation:pop .4s}
+.explain{color:var(--muted);font-size:1.05em;line-height:1.4}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.markrow{display:flex;flex-wrap:wrap;gap:.5em}
+.mark{display:flex;align-items:center;gap:.4em;border-radius:.7em;padding:.4em .8em;background:var(--panel2);border:3px solid transparent;font-weight:900;font-size:.95em}
+.mark .st{min-width:2.2em;text-align:center;border-radius:.4em;padding:0 .3em}
+.mark.full{border-color:var(--green);background:rgba(63,174,106,.3)}
+.mark.half{border-color:var(--gold);background:rgba(244,197,66,.22)}
+.label-small{font-size:.8em;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:900}
+
+/* Scoreboard */
+#scores{display:flex;gap:.5em;padding:.5em 1em;background:rgba(0,0,0,.35);border-top:2px solid rgba(244,197,66,.4);flex-wrap:wrap;justify-content:center}
+.sc{display:flex;align-items:center;gap:.45em;background:var(--panel);border-radius:.7em;padding:.2em .4em .2em .7em;font-weight:900;font-size:.8em}
+.sc .pts{background:var(--cream);color:var(--bg);border-radius:.45em;padding:0 .45em;min-width:1.9em;text-align:center;font-size:1.15em}
+.sc .adj{padding:0 .4em;font-size:.85em;background:transparent;color:var(--muted)}
+.sc.joker{outline:2px dashed var(--gold)}
+.bump{animation:bump .6s}
+@keyframes bump{40%{transform:scale(1.35);background:var(--gold)}}
+
+/* Setup */
+.teams-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em .9em;width:min(56em,100%)}
+.team-in{display:flex;gap:.5em;align-items:center}
+.team-in input{flex:1;font:inherit;font-weight:700;padding:.35em .6em;border-radius:.5em;border:2px solid rgba(255,248,231,.25);background:rgba(0,0,0,.25);color:var(--cream);min-width:0}
+.team-in .em{font-size:1.4em;width:1.6em;text-align:center;cursor:pointer}
+select,input[type=number]{font:inherit;font-weight:700;padding:.3em .5em;border-radius:.5em;border:2px solid rgba(255,248,231,.25);background:#0b2f23;color:var(--cream)}
+
+/* Round intro */
+.round-num{font-family:var(--title);font-size:2em;color:var(--muted)}
+.round-title{font-size:3.4em}
+.round-emoji{font-size:3.8em;animation:float 2.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-.15em) rotate(-4deg)}}
+.rules{max-width:46em;font-size:1.1em;line-height:1.5}
+.rules li{margin:.25em 0}
+.jokers{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center}
+.jk{background:var(--panel2);border:3px solid transparent;border-radius:.7em;padding:.4em .8em;font-weight:900}
+.jk.on{border-color:var(--gold);background:rgba(244,197,66,.3)}
+.jk.used{opacity:.35;cursor:not-allowed}
+
+/* Leaderboard */
+.lb{width:min(54em,100%);display:flex;flex-direction:column;gap:.45em}
+.lbrow{display:flex;align-items:center;gap:.7em;font-weight:900;font-size:1.2em}
+.lbrow .nm{width:11em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbrow .bar{flex:1;height:1.4em;background:rgba(0,0,0,.25);border-radius:.7em;overflow:hidden}
+.lbrow .fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1);border-radius:.7em}
+.lbrow .v{width:3em;text-align:right}
+
+/* Rapid */
+.rapid-q{font-size:2.6em;font-weight:900;text-align:center;max-width:24em;line-height:1.25}
+.rapid-n{font-family:var(--title);font-size:3em;color:var(--gold)}
+.ans-list{columns:2;column-gap:2em;font-size:.9em;max-width:64em}
+.ans-list div{break-inside:avoid;margin:.2em 0}
+.tf{display:inline-block;width:1.6em;text-align:center;font-weight:900;border-radius:.3em;margin-right:.4em}
+.tf.T{background:var(--green)}.tf.F{background:var(--red)}
+.stepper{display:flex;align-items:center;gap:.3em}
+.stepper button{padding:.2em .6em}
+.stepper .val{min-width:2em;text-align:center;font-size:1.3em;font-weight:900}
+.score-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em 2em;width:min(50em,100%)}
+.score-grid .card{display:flex;align-items:center;justify-content:space-between;padding:.5em 1em}
+
+/* Final */
+.podium{display:flex;align-items:flex-end;gap:1em;justify-content:center;margin-top:1em}
+.pod{display:flex;flex-direction:column;align-items:center;gap:.3em;width:12em}
+.pod .blk{width:100%;border-radius:.6em .6em 0 0;display:grid;place-items:center;font-family:var(--title);font-size:2.2em;color:#3a2600}
+.pod .who{font-weight:900;font-size:1.2em;text-align:center}
+.pod .e{font-size:2.6em}
+
+/* Overlay (answer key) */
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:5;display:none;align-items:center;justify-content:center}
+#overlay .box{background:#fff;color:#111;width:min(70em,94vw);max-height:90vh;overflow:auto;border-radius:1em;padding:1.5em 2em;font-size:15px}
+#overlay h3{margin:1em 0 .3em;color:#a8281f}
+#overlay ol{margin:.2em 0;padding-left:1.4em}
+#overlay li{margin:.35em 0}
+#overlay .a{color:#14532d;font-weight:700}
+.toolbar{position:fixed;top:.5em;right:.6em;z-index:3;display:flex;gap:.35em}
+.toolbar button{font-size:.75em;padding:.35em .6em;background:rgba(0,0,0,.35)}
+kbd{background:var(--panel2);border-radius:.3em;padding:0 .35em;font-family:var(--body);font-weight:900}
+
+
+/* ---- Setup menu ---- */
+#stage.setup-mode{padding:.8em 1.6em .8em}
+.setup{display:flex;flex-direction:column;gap:.6em;height:100%;min-height:0}
+.setup-head{text-align:center}
+.setup-title{font-size:2.6em;color:var(--gold);text-shadow:0 3px 0 var(--red2),0 6px 18px rgba(0,0,0,.5);line-height:1.1}
+.setup-card{flex:1;min-height:0;display:flex;flex-direction:column;padding:.7em 1em;width:min(70em,100%);align-self:center}
+.tabs{display:flex;gap:.4em;margin-bottom:.6em;flex-wrap:wrap}
+.tab{background:transparent;border:2px solid rgba(255,248,231,.25);font-size:.95em}
+.tab.on{background:var(--red);border-color:var(--red)}
+.tabbody{flex:1;min-height:0;overflow:auto;padding-right:.4em}
+.setup-foot{display:flex;align-items:center;gap:1em;justify-content:space-between;flex-wrap:wrap;width:min(70em,100%);align-self:center}
+.summary{font-size:.85em;color:var(--muted);flex:1;min-width:20em}
+.summary b{color:var(--cream)}
+.warn{color:#ffb4a8;font-weight:900}
+button.sm{font-size:.8em;padding:.3em .7em}
+button.xs{font-size:.7em;padding:.2em .6em}
+.presets{margin-bottom:.6em;gap:.5em}
+.topics{display:flex;flex-direction:column;gap:.4em}
+.topic{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.4em .8em;background:var(--panel);border-radius:.7em;padding:.4em .8em}
+.topic.off{opacity:.6}
+.trow{display:flex;align-items:center;gap:.5em;cursor:pointer;font-size:1.05em}
+.temoji{font-size:1.3em}
+.meta{font-size:.78em;color:var(--muted)}
+.points{grid-column:1/-1;columns:2;column-gap:1.2em;padding:.3em 0 .4em}
+.points>.row{column-span:all}
+.points .pt{break-inside:avoid;margin-bottom:.15em}
+.pt{display:flex;align-items:center;gap:.45em;font-size:.82em;padding:.15em .4em;border-radius:.4em;cursor:pointer;opacity:.6}
+.pt.on{opacity:1;background:rgba(255,248,231,.06)}
+.pt:hover{background:rgba(255,248,231,.12)}
+.pid{font-weight:900;min-width:3.3em;white-space:nowrap}
+.plabel{flex:1}
+.pcount{font-size:.8em;color:var(--muted);white-space:nowrap}
+.pbadge{display:inline-block;background:var(--red);color:#fff;border-radius:.3em;padding:0 .3em;margin-left:.2em;font-size:.8em}
+input[type=checkbox]{width:1.15em;height:1.15em;accent-color:#d6453a;cursor:pointer;flex:none}
+.cfg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em 1.2em}
+.cfg-grid label{display:flex;flex-direction:column;gap:.25em;font-weight:900;font-size:.9em}
+.cfg-grid label span{color:var(--muted);font-size:.85em}
+.plan{display:flex;flex-direction:column;gap:.3em;margin-top:.3em}
+.plan-row{display:flex;align-items:center;gap:.7em;background:var(--panel);border-radius:.6em;padding:.35em .8em}
+.plan-row .pn{font-family:var(--title);font-size:1.5em;color:var(--gold);width:1.3em;text-align:center}
+.plan-row .pe{font-size:1.5em}
+.plan-row .pt2{flex:1;line-height:1.25}
+.plan-row .pc{font-weight:900;white-space:nowrap}
+.teams-grid{width:100%}
+
+@media print{
+  body{overflow:visible;background:#fff}
+  #app,#snow,.toolbar{display:none}
+  #overlay{position:static;display:block!important;background:#fff}
+  #overlay .box{max-height:none;width:100%;box-shadow:none;padding:0}
+  #overlay .noprint{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="toolbar">
+  <button id="muteBtn" title="Sound on/off">🔔</button>
+  <button onclick="toggleFS()" title="Full screen (F)">⛶</button>
+  <button onclick="confirmReset()" title="Back to setup">⚙︎</button>
+</div>
+<div id="app">
+  <div id="stage"></div>
+  <div id="scores"></div>
+</div>
+<div id="overlay"><div class="box" id="overlayBox"></div></div>
+
+<script>
+/* =========================================================
+   SPECIFICATION — Edexcel International GCSE Physics (4PH1)
+   Short labels for every spec point. 'P' = Paper 2 only.
+   ========================================================= */
+const TOPICS = {
+  1:{name:'Forces and motion', theme:"Rudolph's Rocket Sleigh", emoji:'🦌'},
+  2:{name:'Electricity', theme:'Fairy Light Frenzy', emoji:'💡'},
+  3:{name:'Waves', theme:'Carol Singer Waves', emoji:'🎶'},
+  4:{name:'Energy resources and energy transfers', theme:"Santa's Energy Workshop", emoji:'🎅'},
+  5:{name:'Solids, liquids and gases', theme:'Snowman Meltdown', emoji:'⛄'},
+  6:{name:'Magnetism and electromagnetism', theme:'Magnetic North Pole', emoji:'🧲'},
+  7:{name:'Radioactivity and particles', theme:'The Nuclear Nutcracker', emoji:'☢️'},
+  8:{name:'Astrophysics', theme:'Star of Wonder', emoji:'⭐'}
+};
+const SPEC_TXT = `
+1.1|Units: kg, m, m/s, m/s², N, s, N/kg
+1.2P|Units: N m, kg m/s
+1.3|Plot and explain distance–time graphs
+1.4|Average speed = distance ÷ time
+1.5|Practical: motion of everyday objects
+1.6|Acceleration = change in velocity ÷ time
+1.7|Plot and explain velocity–time graphs
+1.8|Acceleration from gradient of v–t graph
+1.9|Distance from area under v–t graph
+1.10|v² = u² + 2as
+1.11|Effects of forces: speed, shape, direction
+1.12|Types of force (gravitational, electrostatic…)
+1.13|Vectors vs scalars
+1.14|Force is a vector
+1.15|Resultant force along a line
+1.16|Friction opposes motion
+1.17|F = m × a
+1.18|W = m × g
+1.19|Stopping distance = thinking + braking
+1.20|Factors affecting stopping distance
+1.21|Falling objects and terminal velocity
+1.22|Practical: force–extension (springs, wires, rubber bands)
+1.23|Hooke's law: linear region of force–extension graph
+1.24|Elastic behaviour
+1.25P|Momentum p = m × v
+1.26P|Momentum and safety features
+1.27P|Conservation of momentum
+1.28P|F = change in momentum ÷ time
+1.29P|Newton's third law
+1.30P|Moment = force × perpendicular distance
+1.31P|Weight acts through centre of gravity
+1.32P|Principle of moments
+1.33P|Upward forces on a beam with a heavy object
+2.1|Units: A, C, J, Ω, s, V, W
+2.2|Insulation, double insulation, earthing, fuses, circuit breakers
+2.3|Heating effect of current in a resistor
+2.4|P = I × V and choosing fuses
+2.5|E = I × V × t
+2.6|a.c. vs d.c.
+2.7|Series vs parallel circuits (incl. domestic lighting)
+2.8|Current in series circuits depends on voltage and components
+2.9|I–V graphs: wires, resistors, filament lamps, diodes
+2.10|Effect of changing resistance on current
+2.11|LDRs and thermistors
+2.12|Lamps and LEDs indicate current
+2.13|V = I × R
+2.14|Current is rate of flow of charge
+2.15|Q = I × t
+2.16|Current in metals is a flow of electrons
+2.17|Current conserved at a junction
+2.18|Voltage same across parallel components
+2.19|Series circuit calculations (two components)
+2.20|Voltage = energy per unit charge; volt = J/C
+2.21|E = Q × V
+2.22P|Conductors and insulators
+2.23P|Practical: charging insulators by friction
+2.24P|Charging by loss/gain of electrons
+2.25P|Like charges repel, unlike attract
+2.26P|Electrostatic phenomena and electron movement
+2.27P|Dangers of electrostatic charge
+2.28P|Uses of electrostatic charge
+3.1|Units: °, Hz, m, m/s, s
+3.2|Longitudinal vs transverse waves
+3.3|Amplitude, wavefront, frequency, wavelength, period
+3.4|Waves transfer energy and information, not matter
+3.5|v = f × λ
+3.6|f = 1 ÷ T
+3.7|Wave equations for sound and EM waves
+3.8|Doppler effect
+3.9|All waves can be reflected and refracted
+3.10|EM spectrum; all EM waves same speed in vacuum
+3.11|Order of EM spectrum and visible colours
+3.12|Uses of EM radiation
+3.13|Dangers of EM radiation and protection
+3.14|Light is transverse; reflected and refracted
+3.15|Law of reflection
+3.16|Ray diagrams: reflection and refraction
+3.17|Practical: refraction with blocks and prisms
+3.18|n = sin i ÷ sin r
+3.19|Practical: refractive index of glass
+3.20|Total internal reflection: optical fibres and prisms
+3.21|Critical angle
+3.22|sin c = 1 ÷ n
+3.23|Sound is longitudinal; reflected and refracted
+3.24P|Human hearing range 20–20 000 Hz
+3.25P|Practical: speed of sound in air
+3.26P|Oscilloscope and microphone
+3.27P|Practical: frequency using an oscilloscope
+3.28P|Pitch and frequency
+3.29P|Loudness and amplitude
+4.1|Units: kg, J, m, m/s, m/s², N, s, W
+4.2|Energy stores and transfers
+4.3|Conservation of energy
+4.4|Efficiency
+4.5|Energy transfers and Sankey diagrams
+4.6|Conduction, convection and radiation
+4.7|Convection in everyday phenomena
+4.8|Emission and absorption of radiation
+4.9|Practical: conduction, convection, radiation
+4.10|Reducing unwanted energy transfer
+4.11|W = F × d
+4.12|Work done = energy transferred
+4.13|GPE = m × g × h
+4.14|KE = ½ m v²
+4.15|Linking GPE, KE and work
+4.16|Power = rate of energy transfer
+4.17|P = W ÷ t
+4.18P|Energy transfers in electricity generation
+4.19P|Pros and cons of energy resources
+5.1|Units: °C, K, J, kg, kg/m³, m, m², m³, m/s, m/s², N, Pa
+5.2P|Unit: J/kg °C
+5.3|Density ρ = m ÷ V
+5.4|Practical: measuring density
+5.5|Pressure p = F ÷ A
+5.6|Pressure in fluids acts in all directions
+5.7|Pressure difference p = h × ρ × g
+5.8P|Heating changes stored energy, temperature or state
+5.9P|Melting, evaporating and boiling
+5.10P|Particles in solids, liquids and gases
+5.11P|Practical: temperature–time graph for change of state
+5.12P|Specific heat capacity definition
+5.13P|ΔQ = m × c × ΔT
+5.14P|Practical: specific heat capacity
+5.15|Gas molecules: random motion and pressure
+5.16|Absolute zero (–273 °C)
+5.17|Kelvin scale and conversions
+5.18|Temperature and molecular speed
+5.19|Kelvin temperature ∝ average KE
+5.20|Gas laws: qualitative relationships
+5.21|p₁/T₁ = p₂/T₂
+5.22|p₁V₁ = p₂V₂
+6.1|Units: A, V, W
+6.2|Magnets attract and repel
+6.3|Magnetically hard and soft materials
+6.4|Magnetic field lines
+6.5|Induced magnetism
+6.6|Practical: field patterns of bar magnets
+6.7|Producing a uniform field
+6.8|Current produces a magnetic field
+6.9P|Construction of electromagnets
+6.10P|Field patterns: wire, coil, solenoid
+6.11P|Force on a moving charged particle
+6.12|Motor effect: motors and loudspeakers
+6.13|Left-hand rule
+6.14|Factors affecting force on a conductor
+6.15|Electromagnetic induction
+6.16|Generators
+6.17P|Transformer structure
+6.18P|Step-up/step-down transformers and transmission
+6.19P|Vp ÷ Vs = Np ÷ Ns
+6.20P|Vp Ip = Vs Is
+7.1|Units: Bq, cm, h, min, s
+7.2|Atomic structure and nuclear symbols
+7.3|Atomic number, mass number, isotopes
+7.4|α, β, γ are ionising; decay is random
+7.5|Nature, penetration and ionisation of α, β, γ
+7.6|Practical: penetrating power
+7.7|Effect of α, β, γ, neutron emission on nuclei
+7.8|Balancing nuclear equations
+7.9|Detecting radiation (film, GM tube)
+7.10|Background radiation
+7.11|Activity decreases; becquerels
+7.12|Half-life definition
+7.13|Half-life calculations and graphs
+7.14|Uses of radioactivity
+7.15|Contamination vs irradiation
+7.16|Dangers of ionising radiation; waste
+7.17|Nuclear reactions as energy sources
+7.18|Fission of U-235
+7.19|Fission products
+7.20|Chain reactions
+7.21|Control rods and moderator
+7.22|Reactor shielding
+7.23|Fusion vs fission
+7.24|Fusion: mass lost, energy released
+7.25|Fusion powers stars
+7.26|Why fusion needs high temperature and pressure
+8.1|Units: kg, m, m/s, m/s², N, s, N/kg
+8.2|Universe, galaxies, stars; Milky Way
+8.3|Variation of g on planets and the Moon
+8.4|Gravity causes orbits
+8.5|Orbits of comets, moons and planets
+8.6|Orbital speed v = 2πr ÷ T
+8.7|Classifying stars by colour
+8.8|Colour and surface temperature
+8.9|Evolution of Sun-like stars
+8.10|Evolution of massive stars
+8.11P|Absolute magnitude
+8.12P|Hertzsprung–Russell diagram
+8.13P|Big Bang theory
+8.14P|Evidence: red-shift and CMB
+8.15P|Moving sources change observed λ and f
+8.16P|Δλ ÷ λ₀ = v ÷ c
+8.17P|Red-shift and galaxy distance
+8.18P|Red-shift shows the universe is expanding
+`.trim().split('\n').map(l=>{ const [id,label]=l.split('|'); const p=id.endsWith('P'); return {id:id.replace('P',''), p, label, topic:parseInt(id)}; });
+const SPEC = Object.fromEntries(SPEC_TXT.map(s=>[s.id,s]));
+const specKey = id => { const [a,b]=id.split('.'); return +a*100 + +b; };
+
+/* ========================= FIGURES ========================= */
+const grid = (nx,ny,x0,y0,dx,dy) => [...Array(nx+1)].map((_,i)=>`<line x1="${x0+i*dx}" y1="${y0-ny*dy}" x2="${x0+i*dx}" y2="${y0}" stroke="#ffffff22"/>`).join('') + [...Array(ny+1)].map((_,i)=>`<line x1="${x0}" y1="${y0-i*dy}" x2="${x0+nx*dx}" y2="${y0-i*dy}" stroke="#ffffff22"/>`).join('');
+const axes = (xl,yl) => `<line x1="60" y1="250" x2="390" y2="250" stroke="#fff8e7" stroke-width="2"/><line x1="60" y1="250" x2="60" y2="30" stroke="#fff8e7" stroke-width="2"/><text x="220" y="286" text-anchor="middle">${xl}</text><text x="16" y="145" text-anchor="middle" transform="rotate(-90 16 145)">${yl}</text>`;
+const SVGHEAD = `<svg viewBox="0 0 420 290" width="420" font-family="Nunito,sans-serif" font-size="13" fill="#fff8e7">`;
+
+const SVG_VT = `${SVGHEAD}${grid(10,6,60,250,32,36)}${axes('time / s','velocity / m/s')}
+ ${[0,2,4,6,8,10].map(t=>`<text x="${60+t*32}" y="268" text-anchor="middle">${t}</text>`).join('')}
+ ${[0,2,4,6,8,10,12].map(v=>`<text x="50" y="${254-v*18}" text-anchor="end">${v}</text>`).join('')}
+ <polyline points="60,250 220,70 380,70" fill="none" stroke="#f4c542" stroke-width="4" stroke-linejoin="round"/></svg>`;
+
+const SVG_DT = `${SVGHEAD}${grid(10,10,60,250,32,20)}${axes('time / s','distance / m')}
+ ${[0,2,4,6,8,10].map(t=>`<text x="${60+t*32}" y="268" text-anchor="middle">${t}</text>`).join('')}
+ ${[0,20,40,60,80,100].map(v=>`<text x="50" y="${254-v*2}" text-anchor="end">${v}</text>`).join('')}
+ <polyline points="60,250 188,170 316,170 380,50" fill="none" stroke="#f4c542" stroke-width="4" stroke-linejoin="round"/>
+ <g font-size="20" font-weight="900" fill="#ff8a80"><text x="112" y="196">P</text><text x="246" y="160">Q</text><text x="356" y="118">R</text></g></svg>`;
+
+const SVG_DECAY = `${SVGHEAD}${grid(8,8,60,250,40,25)}${axes('time / hours','activity / Bq')}
+ ${[0,1,2,3,4,5,6,7,8].map(t=>`<text x="${60+t*40}" y="268" text-anchor="middle">${t}</text>`).join('')}
+ ${[0,200,400,600,800].map(v=>`<text x="50" y="${254-v/4}" text-anchor="end">${v}</text>`).join('')}
+ <polyline fill="none" stroke="#f4c542" stroke-width="4" points="${[...Array(81)].map((_,k)=>{const t=k/10;return `${(60+t*40).toFixed(1)},${(250-800*Math.pow(0.5,t/2)/4).toFixed(1)}`;}).join(' ')}"/></svg>`;
+
+function ivPanel(letter, path){
+  return `<g><rect x="0" y="0" width="150" height="150" rx="10" fill="#00000030"/>
+  <line x1="12" y1="75" x2="138" y2="75" stroke="#fff8e7" stroke-width="1.5"/><line x1="75" y1="12" x2="75" y2="138" stroke="#fff8e7" stroke-width="1.5"/>
+  <text x="140" y="90" text-anchor="end" font-size="12">V</text><text x="82" y="22" font-size="12">I</text>
+  <path d="${path}" fill="none" stroke="#f4c542" stroke-width="3.5"/>
+  <circle cx="20" cy="20" r="12" fill="#d6453a"/><text x="20" y="25" text-anchor="middle" font-weight="900" font-size="14">${letter}</text></g>`;
+}
+const SVG_IV = `<svg viewBox="0 0 660 160" width="660" font-family="Nunito,sans-serif" fill="#fff8e7">
+ <g transform="translate(5,5)">${ivPanel('A','M20,130 L130,20')}</g>
+ <g transform="translate(170,5)">${ivPanel('B','M15,118 C45,112 60,100 75,75 C90,50 105,38 135,32')}</g>
+ <g transform="translate(335,5)">${ivPanel('C','M15,75 L95,75 C105,74 110,60 120,15')}</g>
+ <g transform="translate(500,5)">${ivPanel('D','M15,108 C55,100 65,90 75,75 C85,60 100,40 125,12')}</g></svg>`;
+
+const SVG_SANKEY = `<svg viewBox="0 0 540 245" width="540" font-family="Nunito,sans-serif" font-size="14" fill="#fff8e7" font-weight="700">
+ <polygon points="20,40 200,40 200,140 20,140" fill="#9fd8ff"/>
+ <polygon points="200,40 410,40 410,32 440,47.5 410,63 410,55 200,55" fill="#f4c542"/>
+ <path d="M200,55 C300,55 345,90 345,170 L345,205 L362,205 L302.5,240 L243,205 L260,205 L260,170 C260,150 240,140 200,140 Z" fill="#d6453a"/>
+ <text x="110" y="95" text-anchor="middle" fill="#0b2f23">200 J</text><text x="110" y="113" text-anchor="middle" fill="#0b2f23" font-size="12">electrical</text>
+ <text x="330" y="28" text-anchor="middle">30 J light</text><text x="370" y="150">170 J thermal</text>
+ <text x="370" y="168" font-size="12" font-weight="400">(heating surroundings)</text></svg>`;
+
+/* ========================= QUESTION BANK =========================
+   spec: space-separated spec ids. A question is used only if ALL of
+   its spec points are selected in the setup menu. g = 10 N/kg.        */
+const BANK = [], TFBANK = [], FINALES = [];
+const L4 = 'ABCDEFG';
+function mc(spec,q,opts,c,explain,o={}){ BANK.push({kind:'mcq',spec:spec.split(' '),q,opts,correct:c,ans:o.ans||`${L4[c]} — ${opts[c]}`,explain,pts:o.pts||1,time:o.time||30,fig:o.fig,compactOpts:o.compact}); }
+function calc(spec,q,ans,explain,o={}){ const pts=o.pts||1; BANK.push({kind:'calc',spec:spec.split(' '),q,ans,explain,pts,time:o.time||(pts>1?60:45),fig:o.fig}); }
+function ord(spec,q,items,ans,explain,o={}){ BANK.push({kind:'order',spec:spec.split(' '),q,opts:items,ans,explain,pts:o.pts||2,time:o.time||60}); }
+function tf(spec,q,v,explain){ TFBANK.push({kind:'tf',spec:spec.split(' '),q,tf:v,explain}); }
+function fin(spec,q,ans,explain,time=90){ FINALES.push({kind:'calc',spec:spec.split(' '),q,ans,explain,pts:0,time}); }
+
+/* ---------------- 1 FORCES AND MOTION ---------------- */
+mc('1.1',`Which is the correct unit for <b>acceleration</b>?`,[`m/s`,`m/s²`,`N`,`kg m/s`],1,`Acceleration is change in velocity (m/s) per second, so m/s².`);
+mc('1.1',`Which unit is used for <b>gravitational field strength</b>, g?`,[`N`,`kg`,`N/kg`,`m/s`],2,`g is the force per kilogram of mass: newtons per kilogram, N/kg (10 N/kg on Earth).`);
+mc('1.2',`What is the unit of <b>momentum</b>?`,[`N m`,`kg m/s`,`N/s`,`J`],1,`Momentum = mass × velocity, so kg × m/s = kg m/s.`);
+mc('1.2',`What is the unit of the <b>moment</b> of a force?`,[`N`,`N/m`,`N m`,`kg m/s`],2,`Moment = force × perpendicular distance, so newton metres (N m).`);
+calc('1.3 1.4',`Rudolph's journey is shown on the distance–time graph. In which section (P, Q or R) is he moving <b>fastest</b>, and what is his speed there?`,`R — 30 m/s`,`Steepest gradient = fastest. In R he goes from 40 m to 100 m in 2 s: 60 ÷ 2 = 30 m/s. (In Q the line is flat — he's stopped for a mince pie.) 1 mark for R, 1 for 30 m/s.`,{pts:2,fig:SVG_DT});
+mc('1.3',`On a distance–time graph, what does a <b>horizontal</b> line show?`,[`Constant speed`,`Stationary (not moving)`,`Accelerating`,`Decelerating`],1,`Distance isn't changing, so the object is stopped. The gradient of a d–t graph is the speed.`);
+calc('1.4',`Santa's sleigh travels <b>1200 m</b> across a snowy field in <b>60 s</b>. What is its average speed?`,`20 m/s`,`average speed = distance ÷ time = 1200 ÷ 60 = 20 m/s`);
+calc('1.4',`Santa visits a house <b>15 000 m</b> away travelling at an average speed of <b>250 m/s</b>. How long does the trip take?`,`60 s`,`time = distance ÷ speed = 15 000 ÷ 250 = 60 s`);
+mc('1.5',`You time a toy car rolling down a ramp to find its average speed. Which pair of instruments do you need?`,[`Thermometer and ruler`,`Metre rule and stopwatch`,`Newtonmeter and balance`,`Protractor and stopwatch`],1,`Measure the distance (metre rule) and the time (stopwatch or light gates), then speed = distance ÷ time.`);
+mc('1.5',`Why are <b>light gates</b> better than a hand-held stopwatch for timing a rolling tennis ball?`,[`They make the ball go faster`,`They remove human reaction time error`,`They measure the mass too`,`They're cheaper`],1,`Light gates start and stop automatically, so there's no reaction-time error — more accurate timings.`);
+calc('1.6',`Rudolph speeds up from <b>2 m/s</b> to <b>14 m/s</b> in <b>4 s</b>. What is his acceleration?`,`3 m/s²`,`a = (v − u) ÷ t = (14 − 2) ÷ 4 = 3 m/s²`);
+calc('1.6',`A sledge slows from <b>12 m/s</b> to a stop in <b>3 s</b>. What is its acceleration?`,`−4 m/s² (deceleration of 4 m/s²)`,`a = (v − u) ÷ t = (0 − 12) ÷ 3 = −4 m/s². The minus sign shows it's slowing down.`);
+mc('1.7',`On a <b>velocity–time</b> graph, what does a horizontal line show?`,[`The object is stationary`,`Constant velocity`,`Constant acceleration`,`The object is going backwards`],1,`Velocity isn't changing, so it's moving at constant velocity (zero acceleration). Don't mix this up with a d–t graph!`);
+calc('1.7 1.8',`The velocity–time graph shows an elf's sledge. What is its acceleration during the <b>first 5 s</b>?`,`2 m/s²`,`Acceleration = gradient = change in velocity ÷ time = 10 ÷ 5 = 2 m/s²`,{fig:SVG_VT});
+calc('1.8 1.9',`The velocity–time graph shows an elf's sledge. How far does the sledge travel in the <b>first 10 s</b>?`,`75 m`,`Distance = area under the graph. Triangle: ½ × 5 × 10 = 25 m. Rectangle: 5 × 10 = 50 m. Total = 75 m.`,{pts:2,time:75,fig:SVG_VT});
+calc('1.10',`A toboggan starts from rest and accelerates down a hill at <b>2 m/s²</b> for <b>25 m</b>. What is its final speed?`,`10 m/s`,`v² = u² + 2as = 0 + 2 × 2 × 25 = 100  →  v = 10 m/s`,{time:60});
+calc('1.10',`Santa's sleigh is moving at <b>20 m/s</b> and brakes with a deceleration of <b>5 m/s²</b>. How far does it travel before stopping?`,`40 m`,`v² = u² + 2as  →  0 = 20² + 2 × (−5) × s  →  10s = 400  →  s = 40 m`,{pts:2,time:75});
+mc('1.11',`Which of these can a force <b>NOT</b> do to a snowball?`,[`Change its speed`,`Change its shape`,`Change its direction`,`Change its mass`],3,`Forces can change speed, direction or shape — but not mass.`);
+mc('1.12',`A balloon rubbed on a Christmas jumper sticks to the wall. Which type of force holds it there?`,[`Gravitational`,`Electrostatic`,`Magnetic`,`Friction only`],1,`The rubbed balloon is charged; the electrostatic force attracts it to the wall.`);
+mc('1.13',`Which of these is a <b>vector</b> quantity?`,[`Speed`,`Mass`,`Velocity`,`Energy`],2,`A vector has size <i>and</i> direction. Velocity is speed in a given direction.`);
+mc('1.14',`Why is force described as a <b>vector</b>?`,[`It is measured in newtons`,`It has both size and direction`,`It can be balanced`,`It only acts on moving objects`],1,`Force has a magnitude (size) and a direction, so it's a vector.`);
+calc('1.15 1.16',`The reindeer pull the sleigh forwards with <b>900 N</b>. Friction from the snow is <b>250 N</b> and air resistance is <b>150 N</b>. What is the resultant force?`,`500 N forwards`,`Friction and air resistance both oppose motion: 900 − 250 − 150 = 500 N forwards.`);
+calc('1.15',`Two elves pull a sack in opposite directions: <b>40 N</b> to the left and <b>70 N</b> to the right. What is the resultant force?`,`30 N to the right`,`Forces in opposite directions subtract: 70 − 40 = 30 N, in the direction of the larger force (right).`);
+mc('1.16',`A present slides to the <b>right</b> across the workshop floor. In which direction does friction act on it?`,[`Right`,`Left`,`Up`,`Down`],1,`Friction opposes the motion, so it acts to the left.`);
+calc('1.17',`A resultant force of <b>600 N</b> acts on Santa's loaded sleigh, total mass <b>300 kg</b>. What is its acceleration?`,`2 m/s²`,`F = m × a  →  a = F ÷ m = 600 ÷ 300 = 2 m/s²`);
+calc('1.17',`What resultant force is needed to give a <b>0.5 kg</b> snowball an acceleration of <b>20 m/s²</b>?`,`10 N`,`F = m × a = 0.5 × 20 = 10 N`);
+calc('1.18',`Santa has a mass of <b>120 kg</b>. (a) What is his weight on Earth (g = 10 N/kg)? (b) What is his <b>mass</b> on the Moon?`,`(a) 1200 N   (b) 120 kg`,`W = m × g = 120 × 10 = 1200 N. Mass doesn't change with location — it's still 120 kg on the Moon (only weight changes).`,{pts:2,time:50});
+calc('1.19',`Santa's sleigh has a thinking distance of <b>12 m</b> and a braking distance of <b>24 m</b>. What is the stopping distance?`,`36 m`,`Stopping distance = thinking distance + braking distance = 12 + 24 = 36 m`,{time:35});
+mc('1.19 1.20',`Which of these would increase the <b>thinking</b> distance of Santa's sleigh?`,[`An icy road`,`Worn-out sleigh runners`,`Santa being tired after a long night`,`A heavier sack of presents`],2,`Tiredness (or alcohol, drugs, distraction) increases reaction time → longer thinking distance. The others increase <i>braking</i> distance.`,{ans:'C — Santa being tired'});
+mc('1.20',`Which of these increases <b>braking</b> distance but NOT thinking distance?`,[`Driving faster`,`An icy road`,`Being distracted by carols`,`Being tired`],1,`An icy road reduces friction so braking takes longer — but it doesn't affect reaction time. (Speed increases both!)`);
+mc('1.21',`A snowflake falling through the air reaches terminal velocity when…`,[`its weight becomes zero`,`air resistance equals its weight`,`air resistance is bigger than its weight`,`gravity stops acting on it`],1,`Forces are balanced, so the resultant force is zero and the snowflake stops accelerating.`,{ans:'B — air resistance = weight'});
+mc('1.21',`An elf skydiver has just jumped out of the sleigh. Which is true at that moment?`,[`Air resistance is greater than weight`,`Weight is greater than air resistance, so she accelerates`,`Forces are balanced`,`There is no weight acting`],1,`At first she's slow, so air resistance is small; weight > air resistance and she accelerates downwards.`,{ans:'B — weight > air resistance'});
+calc('1.22',`A spring is <b>10.0 cm</b> long. With a bauble hanging from it, it is <b>13.5 cm</b> long. What is the extension?`,`3.5 cm`,`Extension = new length − original length = 13.5 − 10.0 = 3.5 cm`,{time:35});
+mc('1.22',`In the force–extension practical, why should you read the ruler at <b>eye level</b>?`,[`To make the spring stretch more`,`To avoid parallax error`,`So the masses don't fall`,`To keep the temperature constant`],1,`Viewing from an angle gives a wrong reading (parallax error). Eye level gives an accurate measurement.`);
+calc('1.22 1.23',`A spring holding a bauble stretches <b>2 cm</b> when a <b>4 N</b> force is applied. Assuming it obeys Hooke's law, how much will it stretch with <b>10 N</b>?`,`5 cm`,`Extension is proportional to force in the linear region: 4 N → 2 cm, so 2 N per cm; 10 N → 5 cm.`);
+mc('1.23',`On a force–extension graph, Hooke's law applies to the region where…`,[`the graph is a straight line through the origin`,`the graph curves`,`the graph is horizontal`,`the spring has snapped`],0,`Hooke's law: extension is directly proportional to force — the initial straight-line (linear) region.`,{ans:'A — straight line through origin'});
+mc('1.24',`A rubber band returns to its original shape when you stop stretching it. This is called…`,[`plastic behaviour`,`elastic behaviour`,`brittle behaviour`,`terminal behaviour`],1,`Elastic behaviour: the material recovers its original shape after the deforming forces are removed.`);
+calc('1.25',`Santa's sleigh has a mass of <b>400 kg</b> and is moving at <b>15 m/s</b>. What is its momentum?`,`6000 kg m/s`,`p = m × v = 400 × 15 = 6000 kg m/s`);
+mc('1.26',`Why do airbags reduce injuries in a crash?`,[`They reduce the person's mass`,`They increase the time taken to stop, so the force is smaller`,`They increase the momentum`,`They stop the car faster`],1,`The same change in momentum happens over a longer time, so force = change in momentum ÷ time is smaller.`,{ans:'B — longer stopping time, smaller force'});
+calc('1.27',`A <b>2 kg</b> snowball moving at <b>10 m/s</b> hits and sticks to a <b>3 kg</b> snowman's head resting on smooth ice. How fast do they move off together?`,`4 m/s`,`Momentum before = 2 × 10 = 20 kg m/s. After: 20 = (2 + 3) × v  →  v = 4 m/s.`,{pts:2,time:75});
+calc('1.28',`A <b>0.2 kg</b> snowball travelling at <b>15 m/s</b> is stopped by a wall in <b>0.05 s</b>. What is the average force on it?`,`60 N`,`Change in momentum = 0.2 × 15 = 3 kg m/s. F = 3 ÷ 0.05 = 60 N.`,{pts:2,time:60});
+mc('1.29',`Santa pushes the sleigh forwards with <b>200 N</b>. According to Newton's third law, what is the other force in the pair?`,[`Friction on the sleigh of 200 N`,`The sleigh pushes Santa backwards with 200 N`,`The sleigh's weight`,`The reindeer pull with 200 N`],1,`Third-law pairs are equal, opposite, of the same type, and act on <i>different</i> objects.`,{ans:'B — sleigh pushes Santa back, 200 N'});
+calc('1.30',`An elf pushes on a spanner with <b>300 N</b>, <b>0.2 m</b> from the nut. What is the moment?`,`60 N m`,`Moment = force × perpendicular distance = 300 × 0.2 = 60 N m`);
+mc('1.31',`Where does the weight of a Christmas bauble act?`,[`At the top where the string is`,`Through its centre of gravity`,`Spread evenly with no single point`,`At the bottom`],1,`The whole weight can be treated as acting through the centre of gravity.`);
+calc('1.32',`On a seesaw, an elf weighing <b>400 N</b> sits <b>1.5 m</b> from the pivot. Where must Santa (<b>1000 N</b>) sit on the other side to balance?`,`0.6 m from the pivot`,`Clockwise moment = anticlockwise moment: 1000 × d = 400 × 1.5 = 600  →  d = 0.6 m`,{pts:2,time:75});
+mc('1.33',`A heavy present sits on a light plank supported at both ends. The present is moved closer to the <b>left</b> support. What happens?`,[`Both support forces stay the same`,`Left support force increases, right decreases`,`Right support force increases, left decreases`,`Both increase`],1,`The support nearer the load takes more of its weight; the total still equals the weight.`,{ans:'B — left increases, right decreases'});
+
+/* ---------------- 2 ELECTRICITY ---------------- */
+mc('2.1',`What is the unit of electric <b>charge</b>?`,[`Ampere`,`Coulomb`,`Volt`,`Ohm`],1,`Charge is measured in coulombs (C). 1 C = 1 A for 1 s.`);
+mc('2.1',`The <b>ohm (Ω)</b> is the unit of…`,[`current`,`power`,`resistance`,`energy`],2,`Resistance is measured in ohms.`);
+mc('2.2',`A fault makes the <b>metal case</b> of a toaster live. What protects you from a shock?`,[`The neutral wire`,`Double insulation of the cable`,`The earth wire carries a large current, blowing the fuse`,`The switch turns itself off`],2,`The earth wire gives a low-resistance path; the large current melts the fuse, disconnecting the live supply.`,{ans:'C — Earth wire + fuse'});
+mc('2.2',`A hairdryer has a plastic case and is <b>double insulated</b>. What does it NOT need?`,[`A fuse`,`A live wire`,`An earth wire`,`A switch`],2,`With no metal case that could become live, an earth wire isn't needed.`);
+mc('2.2',`What is an advantage of a <b>circuit breaker</b> over a fuse?`,[`It's cheaper`,`It can be reset and acts faster`,`It works without electricity`,`It increases the current`],1,`Circuit breakers switch off quickly and can simply be reset, rather than replaced.`,{ans:'B — resettable & faster'});
+mc('2.3',`Why does a resistor get warm when a current flows through it?`,[`Electrons are destroyed`,`Electrons collide with ions in the metal, transferring energy to the thermal store`,`Heat flows in from the battery`,`The resistor absorbs light`],1,`Collisions transfer energy electrically to the resistor's thermal store, so its temperature rises.`,{ans:'B — collisions transfer energy'});
+mc('2.3',`Which of these Christmas appliances is designed to use the <b>heating effect</b> of a current?`,[`LED fairy lights`,`An electric blanket`,`A battery-powered radio`,`A doorbell`],1,`Electric blankets (like kettles, toasters and ovens) use current in a resistor to heat.`);
+calc('2.4',`Christmas tree lights draw <b>0.25 A</b> from the <b>230 V</b> mains. What is their power?`,`57.5 W`,`P = I × V = 0.25 × 230 = 57.5 W`);
+mc('2.4 2.2',`A <b>2300 W</b> kettle (for the hot chocolate) runs on <b>230 V</b>. Which fuse should be fitted?`,[`3 A`,`5 A`,`10 A`,`13 A`],3,`I = P ÷ V = 2300 ÷ 230 = 10 A. Choose the fuse just <i>above</i> the normal current — a 10 A fuse would blow in normal use.`,{pts:2,time:50});
+calc('2.5',`A toy train uses <b>0.5 A</b> from a <b>6 V</b> supply for <b>1 minute</b>. How much energy is transferred?`,`180 J`,`E = I × V × t = 0.5 × 6 × 60 = 180 J`);
+mc('2.6',`What is the difference between <b>a.c.</b> and <b>d.c.</b>?`,[`a.c. is always bigger`,`a.c. keeps changing direction; d.c. flows in one direction only`,`d.c. comes from the mains`,`There is no difference`],1,`Mains is a.c. — it repeatedly reverses direction. Cells and batteries supply d.c.`,{ans:'B — a.c. reverses direction'});
+mc('2.7',`Old fairy lights were wired in <b>series</b> — when one bulb blew, they <i>all</i> went out. How are the lights in your house wired, and why?`,[`Series — so they share the voltage`,`Parallel — each can be switched independently and one failing doesn't affect the rest`,`Series — so the current is the same everywhere`,`Parallel — so each lamp gets less voltage`],1,`Each lamp gets the full mains voltage and can be switched on/off on its own; one lamp failing doesn't break the others' circuits.`,{ans:'B — Parallel'});
+mc('2.8',`More identical bulbs are added <b>in series</b> to a string of fairy lights on the same battery. What happens to the current?`,[`It increases`,`It decreases`,`It stays the same`,`It reverses`],1,`Each bulb adds resistance; more total resistance with the same voltage means less current.`);
+mc('2.9',`Which current–voltage graph shows a <b>filament lamp</b>?`,[`A`,`B`,`C`,`D`],1,`As the filament heats up its resistance increases, so the graph gets less steep at higher voltages (both directions). A = resistor, C = diode.`,{compact:true,time:40,fig:SVG_IV,ans:'B'});
+mc('2.9',`Which component lets current flow in <b>one direction only</b>?`,[`Resistor`,`Filament lamp`,`Diode`,`Thermistor`],2,`A diode has a very high resistance in the reverse direction.`);
+mc('2.10',`The resistance in a circuit is increased but the voltage stays the same. What happens to the current?`,[`It increases`,`It decreases`,`It stays the same`,`It becomes zero`],1,`I = V ÷ R: bigger resistance, smaller current.`);
+mc('2.11',`Outdoor Christmas lights switch on automatically when it gets dark, using an <b>LDR</b>. What happens to the LDR's resistance as it gets darker?`,[`It increases`,`It decreases`,`It stays the same`,`It becomes zero`],0,`LDR: more light → less resistance. So in the dark, resistance goes up.`);
+mc('2.11',`A thermistor is used in a smart oven for the turkey. As its temperature <b>rises</b>, its resistance…`,[`increases`,`decreases`,`stays the same`,`drops to zero then rises`],1,`A thermistor's resistance decreases as temperature increases.`);
+mc('2.12',`Which component could you add to a circuit to show that a current is flowing?`,[`A fuse`,`An LED`,`A switch`,`A resistor`],1,`Lamps and LEDs light up when a current flows, so they indicate a current.`);
+calc('2.13',`A fairy light bulb has a current of <b>0.5 A</b> and a resistance of <b>24 Ω</b>. What is the voltage across it?`,`12 V`,`V = I × R = 0.5 × 24 = 12 V`,{time:40});
+calc('2.13',`A heater on the <b>230 V</b> mains takes a current of <b>0.5 A</b>. What is its resistance?`,`460 Ω`,`R = V ÷ I = 230 ÷ 0.5 = 460 Ω`);
+mc('2.14',`Electric current is…`,[`the energy per charge`,`the rate of flow of charge`,`the push that moves electrons`,`the opposition to flow`],1,`Current = charge flowing per second (I = Q ÷ t).`);
+calc('2.15',`A current of <b>2 A</b> flows through a light-up reindeer for <b>5 minutes</b>. How much charge flows?`,`600 C`,`Q = I × t = 2 × (5 × 60) = 2 × 300 = 600 C. (Watch out for minutes!)`);
+mc('2.16',`In a metal wire, the electric current is a flow of…`,[`protons`,`positive ions`,`electrons`,`neutrons`],2,`In solid metallic conductors, current is a flow of negatively charged electrons.`);
+calc('2.17',`<b>3.0 A</b> flows into a junction in the Christmas tree wiring. <b>1.2 A</b> flows out along one branch. What current flows in the other branch?`,`1.8 A`,`Current is conserved at a junction (charge isn't used up): 3.0 − 1.2 = 1.8 A`,{time:35});
+calc('2.18',`Two strings of fairy lights are connected <b>in parallel</b> to a <b>12 V</b> supply. What is the voltage across each string?`,`12 V`,`Components in parallel have the same voltage across them.`,{time:30});
+calc('2.19',`A <b>4 Ω</b> and an <b>8 Ω</b> resistor are in series with a <b>6 V</b> battery. (a) What is the current? (b) What is the voltage across the 8 Ω resistor?`,`(a) 0.5 A   (b) 4 V`,`Total R = 4 + 8 = 12 Ω. I = V ÷ R = 6 ÷ 12 = 0.5 A. V across 8 Ω = 0.5 × 8 = 4 V (and 2 V across the 4 Ω).`,{pts:2});
+calc('2.19',`A <b>3 Ω</b> and a <b>9 Ω</b> resistor are in series with a <b>4.8 V</b> supply. What is the voltage across the <b>3 Ω</b> resistor?`,`1.2 V`,`Total R = 12 Ω, so I = 4.8 ÷ 12 = 0.4 A. V = 0.4 × 3 = 1.2 V.`,{pts:2});
+mc('2.20',`One volt is the same as one…`,[`joule per second`,`coulomb per second`,`joule per coulomb`,`watt per amp`],2,`Voltage is energy transferred per unit charge, so 1 V = 1 J/C.`);
+calc('2.20 2.21',`<b>50 C</b> of charge passes through a toy robot powered by a <b>9 V</b> battery. How much energy is transferred?`,`450 J`,`E = Q × V = 50 × 9 = 450 J. (A volt is a joule per coulomb.)`,{time:40});
+mc('2.22',`Which of these is an electrical <b>conductor</b>?`,[`Plastic`,`Rubber`,`Copper`,`Glass`],2,`Metals like copper conduct; plastics, rubber and glass are insulators.`);
+mc('2.23 2.24',`You rub a balloon on a woolly Christmas jumper and the balloon becomes <b>negatively</b> charged. Why?`,[`It gained protons`,`It gained electrons from the jumper`,`It lost electrons`,`It lost protons`],1,`Friction transfers electrons from the wool to the balloon; only electrons move.`);
+mc('2.24',`A rod becomes <b>positively</b> charged when rubbed with a cloth. What happened?`,[`It gained protons`,`It lost electrons to the cloth`,`It gained electrons`,`It lost neutrons`],1,`Losing negative electrons leaves an overall positive charge.`);
+mc('2.25',`Two balloons are both negatively charged. When held near each other they…`,[`attract`,`repel`,`do nothing`,`become neutral`],1,`Like charges repel; unlike charges attract.`);
+mc('2.26',`Why does a charged balloon stick to an uncharged wall?`,[`The wall is magnetic`,`Electrons in the wall are repelled, leaving a positive surface that attracts the balloon`,`The balloon is sticky`,`The wall gains protons`],1,`The negative balloon pushes electrons in the wall away, inducing a positive charge on the surface.`,{ans:'B — induced charge attracts'});
+mc('2.27',`Why must aircraft be <b>earthed</b> while they are refuelled?`,[`To make the fuel flow faster`,`Charge can build up as fuel flows; a spark could ignite the fuel vapour`,`To keep the plane warm`,`To stop the plane moving`],1,`Friction between fuel and pipe builds up charge. Earthing lets it flow away safely before a spark can form.`,{ans:'B — prevent sparks igniting fuel'});
+mc('2.28',`In an <b>inkjet printer</b> printing Christmas cards, why are the ink droplets charged?`,[`So they dry faster`,`So they can be deflected by charged plates to the right place`,`So they change colour`,`So they stick to each other`],1,`Charged droplets are steered by electrostatic forces from charged plates.`,{ans:'B — so they can be steered'});
+
+/* ---------------- 3 WAVES ---------------- */
+mc('3.1',`What is the unit of <b>frequency</b>?`,[`Metre`,`Hertz`,`Second`,`Metre per second`],1,`Frequency is measured in hertz (Hz) — waves per second.`);
+mc('3.2',`In a <b>transverse</b> wave, the oscillations are…`,[`parallel to the direction of energy transfer`,`perpendicular to the direction of energy transfer`,`in all directions`,`only up`],1,`Transverse: vibrations at right angles to the direction the wave travels (e.g. light, water waves).`,{ans:'B — perpendicular'});
+mc('3.2 3.23',`The sound of carol singers reaching your ears is a…`,[`transverse wave`,`longitudinal wave`,`electromagnetic wave`,`stationary wave`],1,`In sound, the air particles vibrate parallel to the direction the wave travels.`);
+mc('3.3',`What is the <b>amplitude</b> of a wave?`,[`The distance between two crests`,`The maximum displacement from the rest position`,`The number of waves per second`,`The time for one wave`],1,`Amplitude is the maximum displacement of a point on the wave from its undisturbed position.`,{ans:'B — max displacement from rest'});
+mc('3.3',`What is a <b>wavefront</b>?`,[`The fastest part of a wave`,`A line joining points on a wave that are in step (e.g. all the crests)`,`The amplitude`,`The first wave produced`],1,`Wavefronts join points vibrating in phase — like lines along the crests of ripples.`,{ans:'B — line joining crests'});
+mc('3.4',`When a wave travels across a frozen pond's meltwater, what does it transfer?`,[`Water`,`Energy and information, but not matter`,`Matter but not energy`,`Nothing — waves only move up and down`],1,`The water particles just oscillate about a fixed point; the energy moves along.`,{ans:'B — energy & information, not matter'});
+calc('3.5 3.7',`A sleigh bell rings at <b>2000 Hz</b>. The speed of sound is <b>340 m/s</b>. What is the wavelength?`,`0.17 m`,`v = f × λ  →  λ = v ÷ f = 340 ÷ 2000 = 0.17 m`);
+calc('3.5 3.7',`A radio station broadcasting carols uses waves of wavelength <b>3 m</b>. Radio waves travel at <b>3 × 10⁸ m/s</b>. What is the frequency?`,`1 × 10⁸ Hz (100 MHz)`,`f = v ÷ λ = 3 × 10⁸ ÷ 3 = 1 × 10⁸ Hz`);
+calc('3.6',`A note from a Christmas organ has a time period of <b>0.002 s</b>. What is its frequency?`,`500 Hz`,`f = 1 ÷ T = 1 ÷ 0.002 = 500 Hz`,{time:40});
+mc('3.8',`Santa's sleigh bells are moving <b>towards</b> you. Compared with when the sleigh is still, you hear…`,[`higher frequency, shorter wavelength`,`lower frequency, longer wavelength`,`higher frequency, longer wavelength`,`no change`],0,`The Doppler effect: the source moves towards you, squashing the wavefronts together.`,{ans:'A — higher f, shorter λ'});
+mc('3.9',`Which types of wave can be reflected and refracted?`,[`Only light`,`Only sound`,`Only water waves`,`All waves`],3,`All waves can be reflected and refracted.`);
+ord('3.10 3.11',`Santa's elves have muddled up the electromagnetic spectrum! Write the letters in order of <b>decreasing wavelength</b> (longest first).`,[`X-rays`,`Radio`,`Visible`,`Gamma rays`,`Microwaves`,`Ultraviolet`,`Infrared`],`B E G C F A D`,`Radio → Microwaves → Infrared → Visible → Ultraviolet → X-rays → Gamma. (Frequency increases in the same direction.) All correct = full marks; one swap = half.`);
+mc('3.10',`How does the speed of gamma rays compare with radio waves in space?`,[`Gamma rays are faster`,`Radio waves are faster`,`They travel at the same speed`,`Gamma rays can't travel in space`],2,`All electromagnetic waves travel at the same speed in free space (3 × 10⁸ m/s).`);
+mc('3.11',`Which colour of visible light has the <b>highest frequency</b>?`,[`Red`,`Green`,`Yellow`,`Violet`],3,`Violet has the shortest wavelength and highest frequency of visible light.`);
+mc('3.12',`Santa wears night-vision goggles to check who's still awake. Which radiation do they detect?`,[`Ultraviolet`,`Microwaves`,`Infrared`,`X-rays`],2,`Warm bodies emit infrared; night-vision equipment detects it.`);
+mc('3.12',`Which EM radiation is used to <b>sterilise</b> surgical instruments and food?`,[`Radio waves`,`Infrared`,`Gamma rays`,`Visible light`],2,`Gamma rays kill bacteria, so they're used to sterilise food and medical equipment.`);
+mc('3.12',`The Christmas film is beamed to your TV via satellite. Which EM radiation carries the signal to and from the satellite?`,[`Microwaves`,`Gamma rays`,`Ultraviolet`,`X-rays`],0,`Microwaves pass through the atmosphere and are used for satellite transmissions.`);
+mc('3.13',`Sunlight reflected off snow can cause "snow blindness". Which part of the EM spectrum is responsible, and what's a simple protection?`,[`Infrared — stand in the shade`,`Ultraviolet — wear sunglasses / goggles`,`Microwaves — wear a hat`,`Gamma — wear a lead apron`],1,`UV damages surface cells and can cause blindness. UV-blocking sunglasses or goggles protect the eyes.`,{ans:'B — Ultraviolet; sunglasses'});
+mc('3.13',`What is the main danger of excessive exposure to <b>microwaves</b>?`,[`Sunburn`,`Internal heating of body tissue`,`Blindness from glare`,`Broken bones`],1,`Microwaves are absorbed by water in body tissue, heating it internally.`);
+mc('3.14',`Light waves are…`,[`longitudinal`,`transverse`,`mechanical waves that need a medium`,`sound waves`],1,`Light is a transverse wave and can be reflected and refracted.`);
+calc('3.15',`A light ray hits a mirrored bauble. The angle between the ray and the <b>mirror surface</b> is <b>35°</b>. What is the angle of reflection?`,`55°`,`Angles are measured from the <b>normal</b>: i = 90 − 35 = 55°, and angle of reflection = angle of incidence = 55°.`,{time:40});
+mc('3.16',`A ray of light passes from air into a glass bauble at an angle. Which way does it bend?`,[`Away from the normal`,`Towards the normal`,`It doesn't bend`,`It reflects straight back`],1,`Light slows down in glass, so it bends towards the normal.`);
+mc('3.17',`In a refraction practical with a <b>semicircular</b> glass block, why do you aim the ray at the centre of the flat face?`,[`So the ray doesn't refract at the curved surface`,`To make the block hotter`,`To get a brighter ray`,`To measure the wavelength`],0,`A ray aimed at the centre travels along a radius, hitting the curved surface along the normal, so it doesn't bend there.`,{ans:'A — no refraction at curved face'});
+calc('3.18',`Light enters an ice block. The angle of incidence is <b>50°</b> and the angle of refraction is <b>30°</b>. What is the refractive index?`,`1.53`,`n = sin i ÷ sin r = sin 50° ÷ sin 30° = 0.766 ÷ 0.5 = 1.53 (no unit)`,{pts:2});
+mc('3.19',`To find the refractive index of glass, you plot <b>sin i</b> on the y-axis against <b>sin r</b> on the x-axis. What does the gradient give?`,[`The critical angle`,`The refractive index`,`The speed of light`,`The wavelength`],1,`Since n = sin i ÷ sin r, the gradient of sin i against sin r is n.`);
+mc('3.20',`Light stays inside the strands of a fibre-optic Christmas tree because of…`,[`refraction`,`diffraction`,`total internal reflection`,`the Doppler effect`],2,`Light hits the inside surface at more than the critical angle, so it's all reflected back in.`);
+mc('3.21',`The critical angle is the angle of incidence at which…`,[`the angle of refraction is 90°`,`all light is absorbed`,`the angle of reflection is 0°`,`light travels fastest`],0,`At the critical angle the refracted ray grazes along the surface (r = 90°). Any bigger and you get total internal reflection.`,{ans:'A — refraction angle = 90°'});
+calc('3.21 3.22',`A fibre-optic Christmas tree uses glass with refractive index <b>1.5</b>. What is the critical angle?`,`42° (41.8°)`,`sin c = 1 ÷ n = 1 ÷ 1.5 = 0.667  →  c = 41.8°`,{pts:2});
+mc('3.23',`An echo of carol singing bouncing off a church wall shows that sound can be…`,[`refracted`,`reflected`,`polarised`,`ionised`],1,`An echo is reflected sound. Sound (a longitudinal wave) can also be refracted.`);
+mc('3.24',`Can humans hear a dog whistle at <b>30 000 Hz</b>?`,[`Yes, easily`,`No — human hearing is about 20–20 000 Hz`,`Only adults can`,`Only if it's loud`],1,`The human hearing range is 20 Hz to 20 000 Hz; 30 000 Hz is ultrasound.`,{ans:'B — No (20–20 000 Hz)'});
+calc('3.25',`An elf claps <b>85 m</b> from a wall and hears the echo <b>0.5 s</b> later. What is the speed of sound?`,`340 m/s`,`The sound travels there and back: 2 × 85 = 170 m. Speed = 170 ÷ 0.5 = 340 m/s.`,{pts:2});
+mc('3.26',`When displaying a carol on an oscilloscope, what does the <b>microphone</b> do?`,[`Makes the sound louder`,`Converts sound waves into an electrical signal`,`Measures the speed of sound`,`Changes the pitch`],1,`The microphone turns pressure variations into a varying voltage, which the oscilloscope displays.`,{ans:'B — sound → electrical signal'});
+calc('3.27',`On an oscilloscope, one complete wave of a sleigh bell spans <b>4 divisions</b>. The timebase is <b>0.5 ms per division</b>. What is the frequency?`,`500 Hz`,`T = 4 × 0.5 ms = 2 ms = 0.002 s. f = 1 ÷ T = 500 Hz.`,{pts:2});
+mc('3.28',`A choirboy sings a <b>higher-pitched</b> note. What has changed?`,[`Higher amplitude`,`Higher frequency`,`Lower frequency`,`Faster speed of sound`],1,`Pitch depends on frequency — higher pitch, higher frequency.`);
+mc('3.29',`The brass band plays <b>louder</b>. What changes about the sound waves?`,[`Larger amplitude`,`Higher frequency`,`Shorter wavelength`,`Faster speed`],0,`Loudness depends on the amplitude of vibration.`);
+
+/* ---------------- 4 ENERGY ---------------- */
+mc('4.1',`One <b>watt</b> is equal to one…`,[`joule per second`,`newton metre`,`joule per coulomb`,`newton per kilogram`],0,`Power is the rate of energy transfer: 1 W = 1 J/s.`);
+mc('4.2',`A wind-up toy penguin waddles across the table. Which energy store <b>decreases</b> as it moves?`,[`Chemical`,`Elastic`,`Gravitational`,`Nuclear`],1,`The wound-up spring's elastic store empties, transferred mechanically to kinetic (and then thermal) stores.`);
+mc('4.2',`Energy is stored in a Christmas pudding in which store?`,[`Kinetic`,`Chemical`,`Elastic`,`Magnetic`],1,`Food (and fuel and batteries) store energy in a chemical store.`);
+mc('4.3',`A Christmas cracker bangs. What happens to the <b>total</b> energy?`,[`It is destroyed`,`It increases`,`It stays the same — just transferred to other stores`,`It turns into sound and disappears`],2,`Energy cannot be created or destroyed — it's transferred (by sound and heating) to thermal stores of the surroundings.`,{ans:'C — conserved'});
+calc('4.4',`A kettle is supplied with <b>2000 J</b> and transfers <b>1600 J</b> usefully to the water. What is its efficiency?`,`80%`,`efficiency = useful output ÷ total output × 100% = 1600 ÷ 2000 × 100% = 80%`);
+calc('4.4 4.5',`The Sankey diagram is for a light-up reindeer decoration. What is its efficiency?`,`15%`,`efficiency = useful output ÷ total output × 100% = 30 ÷ 200 × 100% = 15%`,{fig:SVG_SANKEY});
+mc('4.6',`On his trip through space, Santa's sleigh can only lose heat by which method?`,[`Conduction`,`Convection`,`Radiation`,`Evaporation`],2,`Conduction and convection need particles; infrared radiation can travel through a vacuum.`);
+mc('4.6',`How does energy travel up a metal spoon left in hot chocolate?`,[`Convection`,`Radiation only`,`Conduction`,`Evaporation`],2,`In solids, energy passes from particle to particle (and via free electrons in metals) — conduction.`);
+mc('4.7',`Why does warm air from the fireplace rise up the chimney?`,[`Hot air particles are lighter`,`Heat always rises`,`Warm air expands, becomes less dense and rises (convection)`,`The chimney sucks it upwards`],2,`Heated air expands so its density decreases; denser cold air sinks and pushes it up — a convection current.`,{ans:'C — less dense, convection'});
+mc('4.8',`Two identical teapots of hot tea for the Christmas party: one is <b>matt black</b>, one is <b>shiny silver</b>. Which keeps the tea hot longer?`,[`Matt black`,`Shiny silver`,`Both the same`,`Depends on the colour of the tea`],1,`Shiny surfaces are poor emitters of infrared radiation, so it loses energy more slowly.`);
+mc('4.8',`Which surface is the best <b>absorber</b> of infrared radiation from the fire?`,[`Shiny white`,`Shiny silver`,`Matt black`,`Glossy white`],2,`Matt black surfaces are the best absorbers (and emitters) of infrared.`);
+mc('4.9',`In the Leslie cube practical, the cube is filled with hot water. Which face gives the <b>highest</b> reading on the infrared detector?`,[`Shiny silver`,`Matt black`,`Shiny white`,`They're all the same`],1,`At the same temperature, the matt black face emits the most infrared radiation.`);
+mc('4.10',`Why does a woolly Christmas jumper keep you warm?`,[`Wool generates its own heat`,`It traps air, which is a poor conductor`,`It reflects all infrared back to you`,`It stops convection by being heavy`],1,`Trapped air is a good insulator and can't move freely, reducing conduction and convection.`,{ans:'B — traps air (insulator)'});
+mc('4.10',`How does <b>loft insulation</b> keep Santa's workshop warm?`,[`It heats the roof`,`It traps air, reducing conduction and convection`,`It reflects sound`,`It makes the roof heavier`],1,`The fibres trap pockets of air, a poor conductor that can't form convection currents.`,{ans:'B — trapped air'});
+calc('4.11 4.12',`An elf pushes a present across the workshop floor with a force of <b>30 N</b> for <b>4 m</b>. How much work is done?`,`120 J`,`W = F × d = 30 × 4 = 120 J  (work done = energy transferred)`,{time:40});
+mc('4.12',`An elf does <b>500 J</b> of work lifting presents. How much energy is transferred?`,[`250 J`,`500 J`,`1000 J`,`It depends on the time`],1,`Work done is equal to energy transferred.`);
+calc('4.13',`Santa (mass <b>120 kg</b>) climbs onto a roof <b>8 m</b> high. How much gravitational potential energy does he gain?`,`9600 J`,`GPE = m × g × h = 120 × 10 × 8 = 9600 J`);
+calc('4.14',`Santa's sleigh has a mass of <b>400 kg</b> and travels at <b>20 m/s</b>. What is its kinetic energy?`,`80 000 J (80 kJ)`,`KE = ½ × m × v² = ½ × 400 × 20² = ½ × 400 × 400 = 80 000 J`);
+calc('4.3 4.15',`A <b>2 kg</b> present is dropped down a chimney from <b>5 m</b> high. Ignoring air resistance, how fast is it moving just before it lands?`,`10 m/s`,`GPE lost = KE gained: m g h = ½ m v²  →  v² = 2gh = 2 × 10 × 5 = 100  →  v = 10 m/s (the mass cancels!)`,{pts:2,time:75});
+mc('4.16',`Power is…`,[`the total energy used`,`the rate of transfer of energy`,`force × distance`,`energy × time`],1,`Power is the rate of transfer of energy, or the rate of doing work.`);
+calc('4.16 4.17',`An elf does <b>120 J</b> of work in <b>6 s</b>. What is the elf's power?`,`20 W`,`P = W ÷ t = 120 ÷ 6 = 20 W`,{time:40});
+calc('4.17',`A <b>2000 W</b> kettle is switched on for <b>60 s</b> to make mulled-wine water. How much energy does it transfer?`,`120 000 J`,`E = P × t = 2000 × 60 = 120 000 J`);
+mc('4.18',`In a <b>hydroelectric</b> power station, the energy transfer starts from which store?`,[`Chemical store of fuel`,`Gravitational store of water held behind a dam`,`Nuclear store`,`Thermal store of the Earth`],1,`Water falls from a height (GPE → KE), turning turbines that drive generators.`,{ans:'B — gravitational store of water'});
+mc('4.18',`What do <b>solar cells</b> do?`,[`Heat water directly`,`Transfer light energy directly into electrical energy`,`Burn fuel`,`Store energy in a battery only`],1,`Solar cells (photovoltaics) generate electricity directly from light. Solar heating panels heat water instead.`,{ans:'B — light → electrical'});
+mc('4.19',`What is the main <b>disadvantage</b> of wind turbines?`,[`They release CO₂`,`They're unreliable — they depend on the wind`,`They produce radioactive waste`,`They need fuel deliveries`],1,`Wind is renewable and produces no CO₂ in operation, but it isn't always windy.`,{ans:'B — unreliable'});
+mc('4.19',`Which is an <b>advantage</b> of nuclear power stations?`,[`No radioactive waste`,`Renewable fuel`,`No CO₂ emitted while generating; reliable output`,`Cheap to decommission`],2,`Nuclear is reliable and low-carbon, but produces long-lived radioactive waste and is expensive to decommission.`,{ans:'C — no CO₂, reliable'});
+
+/* ---------------- 5 SOLIDS, LIQUIDS AND GASES ---------------- */
+mc('5.1',`What is the unit of <b>pressure</b>?`,[`Newton`,`Pascal`,`Joule`,`Kelvin`],1,`Pressure is measured in pascals (Pa); 1 Pa = 1 N/m².`);
+mc('5.1',`What is the unit of <b>density</b>?`,[`kg/m³`,`kg m³`,`m³/kg`,`N/m²`],0,`Density = mass ÷ volume, so kg/m³.`);
+mc('5.2',`What is the unit of <b>specific heat capacity</b>?`,[`J/kg`,`J/°C`,`J/kg °C`,`W/kg`],2,`It's the energy per kilogram per degree Celsius: J/kg °C.`);
+calc('5.3',`A block of ice has a mass of <b>184 kg</b> and a volume of <b>0.2 m³</b>. What is its density?`,`920 kg/m³`,`ρ = m ÷ V = 184 ÷ 0.2 = 920 kg/m³ (less than water's 1000 kg/m³, so it floats).`);
+calc('5.3',`A gold star decoration has a volume of <b>0.000 02 m³</b>. Gold has a density of <b>19 300 kg/m³</b>. What is its mass?`,`0.386 kg`,`m = ρ × V = 19 300 × 0.000 02 = 0.386 kg`);
+mc('5.4',`How could you measure the <b>volume</b> of an irregular lump of coal from your stocking?`,[`Weigh it on a balance`,`Measure the water it displaces in a measuring cylinder or eureka can`,`Use a ruler on one side`,`Use a thermometer`],1,`An irregular object's volume = volume of water it displaces.`,{ans:'B — water displacement'});
+calc('5.5',`Santa's weight is <b>1200 N</b>. He stands on skis with a total area of <b>0.4 m²</b>. What pressure does he exert on the snow?`,`3000 Pa`,`p = F ÷ A = 1200 ÷ 0.4 = 3000 Pa`);
+mc('5.5',`Why do snowshoes stop you sinking into deep snow?`,[`They make you lighter`,`They spread your weight over a larger area, reducing pressure`,`They increase friction`,`They melt the snow`],1,`Same force, bigger area → smaller pressure.`,{ans:'B — larger area, less pressure'});
+mc('5.6',`At a point in a still swimming pool, the water pressure acts…`,[`only downwards`,`only sideways`,`equally in all directions`,`only upwards`],2,`In a fluid at rest, pressure at a point acts equally in all directions.`);
+calc('5.7',`An elf dives <b>5 m</b> under a frozen lake. Water has density <b>1000 kg/m³</b>. What is the extra pressure from the water (g = 10 N/kg)?`,`50 000 Pa`,`p = h × ρ × g = 5 × 1000 × 10 = 50 000 Pa`);
+mc('5.8 5.9',`A snowman is melting at <b>0 °C</b>. While the ice melts, what happens to the energy absorbed?`,[`It raises the temperature`,`It breaks the bonds between particles; temperature stays at 0 °C`,`It is destroyed`,`It makes particles slow down`],1,`During a change of state, energy changes the internal energy store (breaking bonds) without changing temperature.`,{ans:'B — breaks bonds, temp constant'});
+mc('5.9',`How is <b>evaporation</b> different from boiling?`,[`Evaporation only happens at 100 °C`,`Evaporation happens only at the surface, at any temperature`,`Boiling only happens at the surface`,`There is no difference`],1,`Evaporation: fastest particles escape from the surface at any temperature. Boiling happens throughout the liquid at the boiling point.`,{ans:'B — surface only, any temperature'});
+mc('5.10',`How are particles arranged in a <b>solid</b> like an icicle?`,[`Far apart, moving randomly`,`Close together, regular pattern, vibrating about fixed positions`,`Close together, moving past each other`,`Far apart, not moving`],1,`Solids: closely packed in a regular arrangement, vibrating about fixed positions.`,{ans:'B — close, regular, vibrating'});
+mc('5.11',`On a temperature–time graph for heating ice, what does the <b>flat section</b> show?`,[`The heater is off`,`A change of state (melting)`,`The ice is cooling`,`The thermometer is broken`],1,`Temperature stays constant while the state changes.`);
+mc('5.12',`Specific heat capacity is the energy needed to…`,[`melt 1 kg of a substance`,`raise the temperature of 1 kg by 1 °C`,`boil 1 kg of a substance`,`raise any mass by 1 °C`],1,`Specific heat capacity: energy to change the temperature of 1 kg by 1 °C.`);
+calc('5.13',`How much energy is needed to heat <b>0.5 kg</b> of water for tea from <b>20 °C</b> to <b>100 °C</b>? (c = 4200 J/kg °C)`,`168 000 J`,`ΔQ = m × c × ΔT = 0.5 × 4200 × 80 = 168 000 J`,{pts:2});
+mc('5.14',`In the specific heat capacity practical, why is the metal block wrapped in insulation?`,[`To make it heavier`,`To reduce energy losses to the surroundings`,`To stop it melting`,`To protect the thermometer`],1,`Less energy lost means the measured temperature rise is more accurate.`);
+mc('5.15',`Why does the gas inside a balloon exert a pressure on the balloon walls?`,[`The gas particles are attracted to the walls`,`Gas molecules move randomly and collide with the walls, exerting a force`,`The gas is heavier than air`,`The rubber pulls the gas outwards`],1,`Each collision exerts a force; force per unit area is the pressure.`,{ans:'B — collisions with the walls'});
+mc('5.16',`What is <b>absolute zero</b>?`,[`0 °C`,`−100 °C`,`−273 °C, where particles have the minimum possible kinetic energy`,`The coldest temperature in Lapland`],2,`At −273 °C (0 K) particles have the least possible energy — nothing can be colder.`,{ans:'C — −273 °C'});
+calc('5.17',`The North Pole is at <b>−23 °C</b>. What is this temperature in kelvin?`,`250 K`,`K = °C + 273 = −23 + 273 = 250 K`,{time:35});
+calc('5.17',`Inside Santa's grotto it is <b>300 K</b>. What is this in °C?`,`27 °C`,`°C = K − 273 = 300 − 273 = 27 °C`,{time:35});
+mc('5.18',`A gas is heated. What happens to its molecules?`,[`They get bigger`,`Their average speed increases`,`They slow down`,`They stop moving`],1,`Heating increases the kinetic energy of the molecules, so they move faster on average.`);
+mc('5.19',`The Kelvin temperature of a gas <b>doubles</b>. What happens to the average kinetic energy of its molecules?`,[`Halves`,`Stays the same`,`Doubles`,`Quadruples`],2,`Kelvin temperature is proportional to the average kinetic energy of the molecules.`);
+mc('5.20',`A party balloon is squashed to a smaller volume at constant temperature. Its pressure…`,[`decreases`,`increases`,`stays the same`,`becomes zero`],1,`Same molecules in a smaller space collide with the walls more often → higher pressure.`);
+mc('5.20',`A sealed tin of Christmas biscuits is warmed up (fixed volume). What happens to the pressure of the air inside?`,[`Decreases`,`Increases`,`No change`,`Drops to zero`],1,`Molecules move faster, hitting the walls harder and more often → pressure rises.`);
+calc('5.21',`A sealed can of gas is at <b>100 kPa</b> and <b>300 K</b>. It is warmed to <b>360 K</b>. What is the new pressure?`,`120 kPa`,`p₁/T₁ = p₂/T₂  →  p₂ = 100 × 360 ÷ 300 = 120 kPa`,{pts:2});
+calc('5.22',`A balloon holds <b>2.0 litres</b> of air at <b>100 kPa</b>. It's squeezed to <b>1.6 litres</b> at constant temperature. What is the new pressure?`,`125 kPa`,`p₁V₁ = p₂V₂  →  p₂ = 100 × 2.0 ÷ 1.6 = 125 kPa`,{pts:2});
+
+/* ---------------- 6 MAGNETISM ---------------- */
+mc('6.1',`Which unit is used to measure electric <b>current</b>?`,[`Volt`,`Watt`,`Ampere`,`Ohm`],2,`Current is measured in amperes (A).`);
+mc('6.2',`Which of these is attracted to a magnet?`,[`A copper coin`,`An aluminium can`,`An iron nail`,`A plastic bauble`],2,`Iron, steel, nickel and cobalt are magnetic materials.`);
+mc('6.2',`Two north poles are brought together. They…`,[`attract`,`repel`,`do nothing`,`become south poles`],1,`Like poles repel; unlike poles attract.`);
+mc('6.3',`Why is <b>soft iron</b> used for the core of an electromagnet?`,[`It keeps its magnetism permanently`,`It is easily magnetised and demagnetised`,`It's not magnetic`,`It's very light`],1,`Magnetically soft materials lose their magnetism when the current is switched off. Steel is magnetically hard (used for permanent magnets).`,{ans:'B — easily magnetised/demagnetised'});
+mc('6.4',`Outside a bar magnet, magnetic field lines point…`,[`from south to north`,`from north to south`,`in circles around the middle`,`in random directions`],1,`Field lines show the direction of force on a north pole: N → S. Closer lines mean a stronger field.`);
+mc('6.5',`A paperclip hanging from a magnet can pick up a second paperclip. Why?`,[`Paperclips are always magnetic`,`Magnetism is induced in the first paperclip`,`Static electricity`,`Gravity`],1,`Placed in a magnetic field, the paperclip becomes an induced magnet.`);
+mc('6.6',`Which could you use to plot the magnetic field around a bar magnet?`,[`A thermometer`,`A plotting compass`,`A voltmeter`,`A protractor`],1,`Plotting compasses (or iron filings) show the direction of the field lines.`);
+mc('6.7',`How can two bar magnets produce a <b>uniform</b> magnetic field?`,[`Place two north poles facing each other`,`Place a north pole facing a south pole, close together`,`Place them end to end touching`,`Put them far apart`],1,`Between opposite poles close together, field lines are parallel and evenly spaced — a uniform field.`,{ans:'B — N facing S, close together'});
+mc('6.8',`What is produced around a wire carrying an electric current?`,[`An electric field only`,`A magnetic field`,`Infrared radiation only`,`Nothing`],1,`An electric current in a conductor produces a magnetic field around it.`);
+mc('6.9',`Which change would make an electromagnet <b>stronger</b>?`,[`Fewer turns of wire`,`A smaller current`,`More turns and a soft iron core`,`A plastic core`],2,`More turns, more current and a soft iron core all increase the strength.`);
+mc('6.10',`The magnetic field around a current-carrying <b>solenoid</b> looks like the field of…`,[`a single straight wire`,`a bar magnet`,`a horseshoe of iron filings`,`no field at all`],1,`A solenoid's field is like a bar magnet's, with a strong uniform field inside.`);
+mc('6.11',`A charged particle moves through a magnetic field. When is there <b>no</b> force on it?`,[`When it moves at right angles to the field`,`When it moves parallel to the field`,`When it is positive`,`There is always a force`],1,`A force acts only if the motion is not parallel to the field.`);
+mc('6.12',`Why does the coil in a d.c. motor spin?`,[`Gravity pulls it round`,`A current-carrying wire in a magnetic field experiences a force`,`The magnets are attracted to copper`,`Static charge builds up`],1,`The motor effect: forces on opposite sides of the coil act in opposite directions, producing a turning effect.`,{ans:'B — the motor effect'});
+mc('6.12',`In a <b>loudspeaker</b> playing carols, what makes the cone vibrate?`,[`A changing current in the coil in a magnetic field causes a changing force`,`Air pressure from the room`,`Static electricity`,`A heating element`],0,`An alternating current in the coil, in the magnet's field, produces a force that keeps changing direction.`,{ans:'A — changing current → changing force'});
+mc('6.13',`In Fleming's <b>left-hand rule</b>, what does the <b>second finger</b> represent?`,[`Force (motion)`,`Field`,`Current`,`Voltage`],2,`Thumb = force/motion, First finger = Field, seCond finger = Current.`);
+mc('6.14',`In a motor, <b>both</b> the current and the magnetic field are reversed. The force on the wire…`,[`reverses`,`stays in the same direction`,`doubles`,`becomes zero`],1,`Reversing one reverses the force; reversing both cancels out.`,{ans:'B — same direction'});
+mc('6.14',`Which would increase the force on a current-carrying wire in a magnetic field?`,[`A weaker magnet`,`A larger current`,`Reversing the current`,`Using a plastic wire`],1,`A bigger current or a stronger field increases the force.`);
+mc('6.15',`A magnet is moved into a coil, inducing a voltage. Which would <b>NOT</b> increase the voltage?`,[`Moving the magnet faster`,`More turns on the coil`,`A stronger magnet`,`Holding the magnet still inside the coil`],3,`A voltage is induced only when the field through the coil is changing — a stationary magnet induces nothing.`,{ans:'D — holding it still'});
+mc('6.16',`A bicycle dynamo lights up a Christmas bike. What happens if you pedal <b>faster</b>?`,[`Lower voltage`,`Higher induced voltage (and higher frequency)`,`No change`,`The current reverses permanently`],1,`Rotating the magnet faster changes the field through the coil more quickly, inducing a bigger voltage.`,{ans:'B — higher voltage'});
+mc('6.17',`A transformer consists of…`,[`one coil and a magnet`,`two coils of wire on a soft iron core`,`a battery and a resistor`,`two magnets`],1,`Primary and secondary coils on an iron core; it only works with a.c.`,{ans:'B — two coils on an iron core'});
+mc('6.18',`Why is electricity transmitted across the National Grid at very <b>high voltage</b>?`,[`It travels faster`,`High voltage means low current, so less energy is wasted heating the cables`,`It's safer for homes`,`It increases the power`],1,`Step-up transformers raise voltage and lower current to reduce heating losses; step-down transformers make it safe for homes.`,{ans:'B — lower current, less heat loss'});
+calc('6.19',`A transformer for fairy lights changes <b>230 V</b> to <b>11.5 V</b>. The primary coil has <b>1000 turns</b>. How many turns on the secondary?`,`50 turns`,`Vp/Vs = Np/Ns  →  Ns = 1000 × 11.5 ÷ 230 = 50 turns`,{pts:2});
+calc('6.20',`A 100% efficient transformer has <b>230 V</b> and <b>0.1 A</b> in the primary. The secondary voltage is <b>11.5 V</b>. What is the secondary current?`,`2 A`,`Vp Ip = Vs Is  →  230 × 0.1 = 11.5 × Is  →  Is = 23 ÷ 11.5 = 2 A`,{pts:2});
+
+/* ---------------- 7 RADIOACTIVITY ---------------- */
+mc('7.1',`What is the unit of <b>activity</b> of a radioactive source?`,[`Becquerel`,`Coulomb`,`Hertz`,`Joule`],0,`Activity is measured in becquerels (Bq): one decay per second.`);
+calc('7.2 7.3',`A carbon nucleus is written ¹⁴₆C. How many <b>protons</b> and <b>neutrons</b> does it have?`,`6 protons, 8 neutrons`,`Proton (atomic) number = 6. Neutrons = mass number − proton number = 14 − 6 = 8.`,{pts:2,time:45});
+mc('7.2',`Where are the electrons in an atom?`,[`In the nucleus`,`Orbiting around the nucleus`,`Mixed evenly with the protons`,`Atoms have no electrons`],1,`Protons and neutrons are in the nucleus; electrons orbit around it.`);
+mc('7.3',`What are <b>isotopes</b>?`,[`Atoms with the same number of neutrons but different protons`,`Atoms of the same element with different numbers of neutrons`,`Atoms with different numbers of electrons`,`Radioactive elements only`],1,`Isotopes: same proton number, different mass (nucleon) number.`,{ans:'B — same protons, different neutrons'});
+mc('7.4',`Can you predict exactly <b>when</b> a particular nucleus will decay?`,[`Yes, using its half-life`,`No — radioactive decay is random`,`Yes, if you heat it`,`Only for alpha emitters`],1,`Decay is a random process; half-life only tells us about large numbers of nuclei.`,{ans:'B — No, it is random'});
+mc('7.5',`Which type of radiation is the <b>most ionising</b> but stopped by a sheet of paper?`,[`Alpha`,`Beta`,`Gamma`,`Neutron`],0,`Alpha particles (2 protons + 2 neutrons) are strongly ionising but have low penetrating power.`);
+mc('7.5',`What is a <b>beta</b> (β⁻) particle?`,[`A helium nucleus`,`A high-speed electron from the nucleus`,`An electromagnetic wave`,`A proton`],1,`Beta-minus particles are fast-moving electrons emitted from the nucleus.`);
+mc('7.6',`A radiation passes through paper but is stopped by a few mm of <b>aluminium</b>. What type is it?`,[`Alpha`,`Beta`,`Gamma`,`It could be any`],1,`Alpha is stopped by paper; gamma needs thick lead or concrete; beta is stopped by a few mm of aluminium.`);
+mc('7.7',`A nucleus emits an <b>alpha</b> particle. What happens to its numbers?`,[`Atomic number −2, mass number −4`,`Atomic number +1, mass number unchanged`,`No change`,`Mass number −1 only`],0,`An alpha particle is 2 protons + 2 neutrons.`,{ans:'A — Z −2, A −4'});
+mc('7.7',`A nucleus emits a <b>gamma ray</b>. What happens to its atomic and mass numbers?`,[`Both decrease by 1`,`Atomic number +1`,`Neither changes`,`Mass number −4`],2,`Gamma is electromagnetic radiation — no change in protons or neutrons.`);
+calc('7.7 7.8',`Uranium-238 (atomic number <b>92</b>) emits an <b>alpha</b> particle and becomes thorium. What are thorium's <b>mass number</b> and <b>atomic number</b>?`,`Mass 234, atomic number 90`,`²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂α. Mass: 238 − 4 = 234. Charge: 92 − 2 = 90.`,{pts:2});
+calc('7.8',`Carbon-14 (¹⁴₆C) decays by <b>beta</b> emission into nitrogen. What are the mass number and atomic number of the nitrogen?`,`Mass 14, atomic number 7`,`A neutron turns into a proton + electron: mass number stays 14; atomic number 6 + 1 = 7.`,{pts:2});
+mc('7.9',`Which could detect ionising radiation?`,[`A thermometer`,`A Geiger–Müller tube`,`An ammeter`,`A microphone`],1,`Geiger–Müller detectors and photographic film both detect ionising radiation.`);
+mc('7.10',`Which is a source of background radiation from <b>space</b>?`,[`Radon gas`,`Cosmic rays`,`Medical X-rays`,`Rocks`],1,`Cosmic rays come from space; radon gas and rocks are sources from the Earth.`);
+mc('7.11',`What happens to the activity of a radioactive source over time?`,[`It increases`,`It decreases`,`It stays constant`,`It decreases, then increases`],1,`As unstable nuclei decay, fewer remain, so the activity (in Bq) falls.`);
+mc('7.12',`What is the <b>half-life</b> of a radioactive isotope?`,[`Half the time it takes to decay completely`,`The time taken for the activity (or number of unstable nuclei) to halve`,`The age of the source`,`The same for every isotope`],1,`Half-life is the time for half the undecayed nuclei to decay; it's different for different isotopes.`,{ans:'B — time for activity to halve'});
+calc('7.13',`From the decay graph, what is the <b>half-life</b> of this isotope?`,`2 hours`,`The activity falls from 800 Bq to 400 Bq in 2 hours (and from 400 to 200 in another 2 hours).`,{fig:SVG_DECAY});
+calc('7.13',`A source has an activity of <b>800 Bq</b> and a half-life of <b>2 hours</b>. What is its activity after <b>6 hours</b>?`,`100 Bq`,`6 hours = 3 half-lives: 800 → 400 → 200 → 100 Bq.`);
+mc('7.14',`A factory making wrapping paper checks its thickness using radiation. Which type is used?`,[`Alpha`,`Beta`,`Gamma`,`Ultraviolet`],1,`Beta is partly absorbed by paper — the count rate changes if the thickness changes. Alpha would be fully stopped; gamma would pass straight through.`);
+mc('7.14',`Which is a medical use of gamma rays?`,[`Checking paper thickness`,`Killing cancer cells (radiotherapy)`,`Smoke detectors`,`Night vision`],1,`Gamma rays are used in radiotherapy, as tracers and to sterilise equipment.`);
+mc('7.15',`What is the difference between <b>contamination</b> and <b>irradiation</b>?`,[`They're the same`,`Contamination: radioactive material gets onto/into an object. Irradiation: an object is exposed to radiation from outside`,`Irradiation makes things radioactive`,`Contamination only happens with gamma`],1,`An irradiated object does not become radioactive; a contaminated one has radioactive atoms on or in it.`,{ans:'B — contamination = material on/in; irradiation = exposed'});
+mc('7.16',`Why is ionising radiation dangerous to living things?`,[`It makes them magnetic`,`It can damage cells and cause mutations in DNA`,`It cools tissue`,`It only affects metals`],1,`Ionising radiation can kill or damage cells and cause mutations that may lead to cancer.`);
+mc('7.16',`How is high-level radioactive waste usually dealt with?`,[`Thrown in landfill`,`Sealed in containers and stored securely, often deep underground`,`Burned`,`Released into rivers`],1,`It must be stored securely for a very long time to reduce the risk of leaks.`,{ans:'B — sealed and stored underground'});
+mc('7.17',`Which nuclear processes can be a source of energy?`,[`Only fission`,`Only fusion`,`Fission, fusion and radioactive decay`,`None of them`],2,`All three nuclear reactions release energy.`);
+mc('7.18',`How is a uranium-235 nucleus made to split (fission)?`,[`By heating it`,`By absorbing a neutron`,`By adding an electron`,`By a magnetic field`],1,`U-235 absorbs a slow neutron, becomes unstable and splits, releasing energy as kinetic energy of the products.`);
+mc('7.19',`What are the products when U-235 undergoes fission?`,[`Two daughter nuclei and 2–3 neutrons`,`One alpha particle`,`Four protons`,`Only gamma rays`],0,`Two (radioactive) daughter nuclei plus a small number of neutrons — and energy.`,{ans:'A — two daughter nuclei + neutrons'});
+mc('7.20',`How does a <b>chain reaction</b> happen in a nuclear reactor?`,[`Electrons collide`,`Neutrons released by one fission cause more fissions`,`The fuel burns`,`Alpha particles split nuclei`],1,`Each fission releases neutrons that can go on to split more U-235 nuclei.`);
+mc('7.21',`What do the <b>control rods</b> in a nuclear reactor do?`,[`Speed up neutrons`,`Absorb neutrons to control the rate of fission`,`Cool the reactor`,`Produce electricity`],1,`Lowering the control rods absorbs more neutrons, slowing the chain reaction.`,{ans:'B — absorb neutrons'});
+mc('7.21',`What does the <b>moderator</b> do in a nuclear reactor?`,[`Absorbs all neutrons`,`Slows down neutrons so they're more likely to cause fission`,`Shields people`,`Generates the steam`],1,`Slow neutrons are more easily absorbed by U-235.`,{ans:'B — slows neutrons'});
+mc('7.22',`Why is a reactor surrounded by thick <b>concrete shielding</b>?`,[`To keep it warm`,`To absorb ionising radiation and protect people outside`,`To make it heavier`,`To increase fission`],1,`Shielding absorbs the radiation (including neutrons and gamma) emitted from the core.`);
+mc('7.23',`What is the difference between <b>fission</b> and <b>fusion</b>?`,[`Fission joins nuclei; fusion splits them`,`Fission splits a large nucleus; fusion joins small nuclei`,`They're the same`,`Fusion only happens in reactors on Earth`],1,`Fission = splitting a heavy nucleus. Fusion = joining light nuclei into a heavier one.`,{ans:'B — fission splits, fusion joins'});
+mc('7.24',`In nuclear fusion, the mass of the products compared with the original nuclei is…`,[`greater`,`smaller — the lost mass is released as energy`,`the same`,`zero`],1,`A little mass is lost during fusion, and an equivalent amount of energy is released.`,{ans:'B — smaller'});
+mc('7.25',`What powers the Sun (and the Star of Bethlehem)?`,[`Burning gas`,`Nuclear fission`,`Nuclear fusion`,`Radioactive decay`],2,`Stars release energy by fusing hydrogen nuclei into helium.`);
+mc('7.26',`Why does fusion need very high temperatures and pressures?`,[`To melt the nuclei`,`So nuclei move fast enough to overcome the electrostatic repulsion between protons`,`To create neutrons`,`To stop radiation escaping`],1,`Nuclei are positively charged and repel; only at very high speeds can they get close enough to fuse.`,{ans:'B — overcome repulsion'});
+
+/* ---------------- 8 ASTROPHYSICS ---------------- */
+mc('8.1',`Which unit is used for gravitational field strength on another planet?`,[`N`,`kg`,`N/kg`,`m/s`],2,`g is measured in N/kg wherever you are.`);
+ord('8.2',`Write these in order of size, <b>smallest first</b>.`,[`Galaxy`,`Planet`,`Universe`,`Solar system`],`B D A C`,`Planet → Solar system → Galaxy → Universe.`,{time:45});
+mc('8.2',`Our solar system is in which galaxy?`,[`Andromeda`,`The Milky Way`,`The Whirlpool`,`It isn't in a galaxy`],1,`We live in the Milky Way — a collection of billions of stars.`);
+calc('8.3',`On the Moon, g = <b>1.6 N/kg</b>. What is the weight of Santa (<b>120 kg</b>) there?`,`192 N`,`W = m × g = 120 × 1.6 = 192 N`);
+mc('8.3',`Why is g different on different planets?`,[`It depends on the planet's colour`,`It depends on the planet's mass (and radius)`,`It's the same everywhere`,`It depends on the temperature`],1,`More massive planets have stronger gravitational fields at their surface.`,{ans:'B — depends on mass'});
+mc('8.4',`What keeps a satellite in orbit around the Earth?`,[`Its engines`,`Gravitational force`,`Magnetic force`,`Air resistance`],1,`Gravity provides the force that keeps moons, planets, satellites and comets in orbit.`);
+mc('8.5',`How is a <b>comet's</b> orbit different from a planet's?`,[`It's perfectly circular`,`It's highly elliptical — it speeds up near the Sun`,`It orbits the Moon`,`It doesn't orbit anything`],1,`Comets have very elongated orbits; they travel fastest when closest to the Sun.`,{ans:'B — highly elliptical'});
+calc('8.6',`A satellite orbits at radius <b>7.0 × 10⁶ m</b> with a period of <b>5800 s</b>. What is its orbital speed?`,`≈ 7600 m/s (7.6 km/s)`,`v = 2πr ÷ T = 2 × π × 7.0 × 10⁶ ÷ 5800 ≈ 7580 m/s`,{pts:2});
+mc('8.7',`Stars can be classified by their…`,[`shape`,`colour`,`smell`,`number of planets`],1,`Stars are classified by colour (red, orange, yellow, white, blue), which relates to temperature.`);
+mc('8.8',`Which colour star is the <b>hottest</b>?`,[`Red`,`Orange`,`Yellow`,`Blue`],3,`Blue stars have the highest surface temperature; red stars are coolest.`);
+ord('8.9',`Put the life cycle of a star like the Sun in order.`,[`Red giant`,`Nebula`,`White dwarf`,`Main sequence star`],`B D A C`,`Nebula → Main sequence → Red giant → White dwarf.`,{time:45});
+mc('8.10',`What happens at the end of the life of a star much <b>more massive</b> than the Sun?`,[`It becomes a white dwarf`,`Red supergiant → supernova → neutron star or black hole`,`It turns into a planet`,`It becomes a nebula again immediately`],1,`Massive stars swell to red supergiants, explode as supernovae and leave a neutron star or black hole.`,{ans:'B — supernova → neutron star/black hole'});
+mc('8.11',`What is <b>absolute magnitude</b>?`,[`How bright a star looks from Earth`,`How bright a star would be at a standard distance`,`The size of a star`,`The mass of a star`],1,`Absolute magnitude compares true brightness by imagining all stars at the same distance (10 parsecs). Lower = brighter.`,{ans:'B — brightness at a standard distance'});
+mc('8.12',`On a Hertzsprung–Russell diagram, where are <b>white dwarfs</b>?`,[`Top right`,`Bottom left — hot but dim`,`Top left`,`Along the middle`],1,`HR diagram: temperature (decreasing to the right) against absolute magnitude. White dwarfs are hot but faint.`,{ans:'B — bottom left'});
+mc('8.13',`According to the Big Bang theory, the universe…`,[`has always been the same size`,`began from a very small, hot, dense region and has been expanding ever since`,`is shrinking`,`began in the Milky Way`],1,`About 13.8 billion years ago the universe started very hot and dense, and it has been expanding and cooling.`,{ans:'B — small, hot, dense → expanding'});
+mc('8.14',`Which is evidence for the Big Bang?`,[`Comets`,`Cosmic microwave background (CMB) radiation`,`The Moon's phases`,`Sunspots`],1,`Red-shift of galaxies and the CMB both support the Big Bang theory.`);
+mc('8.15',`A galaxy is moving <b>away</b> from us. The light we receive has…`,[`shorter wavelength (blue-shift)`,`longer wavelength (red-shift)`,`no change`,`higher frequency`],1,`A source moving away has its wavelength stretched — red-shift.`,{ans:'B — longer wavelength (red-shift)'});
+calc('8.16',`A spectral line normally at <b>500 nm</b> is observed at <b>510 nm</b> in light from a galaxy. How fast is the galaxy moving away? (c = 3 × 10⁸ m/s)`,`6 × 10⁶ m/s`,`Δλ/λ₀ = v/c  →  10/500 = 0.02  →  v = 0.02 × 3 × 10⁸ = 6 × 10⁶ m/s`,{pts:2});
+mc('8.17',`How does the red-shift of a galaxy depend on its distance from us?`,[`Further galaxies have less red-shift`,`Further galaxies have greater red-shift`,`No link`,`Only nearby galaxies are red-shifted`],1,`More distant galaxies show bigger red-shifts — they're moving away faster.`);
+mc('8.18',`Why does red-shift suggest the universe is <b>expanding</b>?`,[`Galaxies are getting redder with age`,`Almost all galaxies are moving away from us, and the furthest are moving fastest`,`Stars are cooling down`,`The Sun is moving`],1,`If everything is moving apart, with speed increasing with distance, space itself is expanding.`,{ans:'B — galaxies moving away, faster when further'});
+
+/* ---------------- TRUE / FALSE (Snowball quick-fire) ---------------- */
+tf('1.1 1.18',`Mass is measured in newtons.`,false,`Mass in kg; weight (a force) in N.`);
+tf('1.13',`Speed is a vector quantity.`,false,`Speed is a scalar; velocity is the vector.`);
+tf('1.16',`Friction always acts in the same direction as the motion.`,false,`Friction opposes motion.`);
+tf('1.24',`An elastic object returns to its original shape when the force is removed.`,true,`That's the definition of elastic behaviour.`);
+tf('1.3',`The gradient of a distance–time graph gives the speed.`,true,`Steeper line = faster.`);
+tf('1.9',`The area under a velocity–time graph gives the acceleration.`,false,`Area gives distance; gradient gives acceleration.`);
+tf('1.20',`Thinking distance depends on the driver's reaction time.`,true,`Tiredness, alcohol and distractions all increase it.`);
+tf('1.21',`At terminal velocity, the resultant force on a falling object is zero.`,true,`Weight and air resistance are balanced.`);
+tf('1.25',`Momentum is a vector quantity.`,true,`Momentum has size and direction (it depends on velocity).`);
+tf('1.29',`The two forces in a Newton's third law pair act on the same object.`,false,`They act on different objects.`);
+tf('1.32',`A seesaw balances when the clockwise and anticlockwise moments are equal.`,true,`That's the principle of moments.`);
+tf('2.6',`A battery supplies alternating current (a.c.).`,false,`Cells and batteries supply d.c.; the mains is a.c.`);
+tf('2.16',`Current in a metal wire is a flow of protons.`,false,`It's a flow of (negative) electrons.`);
+tf('2.18',`Two components in parallel always have the same voltage across them.`,true,`Voltage across parallel branches is the same.`);
+tf('2.2',`A fuse is connected in the neutral wire.`,false,`The fuse goes in the live wire, so a blown fuse disconnects the live supply.`);
+tf('2.11',`An LDR's resistance decreases in bright light.`,true,`More light, less resistance.`);
+tf('2.17',`Current gets used up as it flows round a circuit.`,false,`Current is conserved — charge isn't used up, energy is transferred.`);
+tf('2.13',`If the voltage across a fixed resistor doubles, the current doubles.`,true,`V = IR with R fixed, so I ∝ V.`);
+tf('2.25',`Like charges attract each other.`,false,`Like charges repel; unlike charges attract.`);
+tf('2.24',`An object becomes positively charged by gaining protons.`,false,`It becomes positive by losing electrons — protons don't move.`);
+tf('3.10',`In space, radio waves travel faster than gamma rays.`,false,`All EM waves travel at the same speed in a vacuum.`);
+tf('3.11',`Red light has a longer wavelength than violet light.`,true,`Red is the longest wavelength of visible light.`);
+tf('3.23',`Sound waves can be reflected and refracted.`,true,`All waves can — an echo is reflected sound.`);
+tf('3.14',`Light is a longitudinal wave.`,false,`Light is a transverse wave.`);
+tf('3.1',`Frequency is measured in hertz.`,true,`1 Hz = one wave per second.`);
+tf('3.15',`The angle of incidence equals the angle of reflection.`,true,`The law of reflection (both measured from the normal).`);
+tf('3.8',`A siren moving away from you sounds higher pitched.`,false,`Moving away → lower frequency (Doppler effect).`);
+tf('3.24',`Humans can hear sounds of 50 000 Hz.`,false,`Human hearing is about 20–20 000 Hz.`);
+tf('3.29',`A louder sound has a larger amplitude.`,true,`Loudness depends on amplitude.`);
+tf('4.8',`A matt black surface is a poor emitter of infrared radiation.`,false,`Matt black is the best emitter (and absorber).`);
+tf('4.16',`Power is the rate of transfer of energy.`,true,`Power = energy ÷ time, measured in watts (J/s).`);
+tf('4.3',`Energy can be destroyed if you use it up.`,false,`Energy is conserved — it's transferred, not destroyed.`);
+tf('4.6',`Convection can happen in solids.`,false,`Convection needs a fluid (liquid or gas) that can flow.`);
+tf('4.12',`Work done is equal to energy transferred.`,true,`Both are measured in joules.`);
+tf('4.4',`A device can be more than 100% efficient.`,false,`Useful output can never exceed total input.`);
+tf('4.19',`Solar cells release carbon dioxide while generating electricity.`,false,`They produce no CO₂ when generating (though manufacturing has an impact).`);
+tf('5.16',`Absolute zero is −273 °C.`,true,`Nothing can be colder than 0 K.`);
+tf('5.17',`0 K is the same as 273 °C.`,false,`0 K = −273 °C.`);
+tf('5.7',`Pressure in a liquid increases with depth.`,true,`p = h × ρ × g.`);
+tf('5.15',`Gas pressure is caused by molecules colliding with the container walls.`,true,`Each collision exerts a force on the wall.`);
+tf('5.3',`Density = volume ÷ mass.`,false,`Density = mass ÷ volume.`);
+tf('5.11',`The temperature of ice rises steadily while it is melting.`,false,`Temperature stays constant during a change of state.`);
+tf('5.10',`Particles in a gas are very close together.`,false,`Gas particles are far apart and move randomly.`);
+tf('6.2',`Copper is a magnetic material.`,false,`Iron, steel, nickel and cobalt are magnetic; copper is not.`);
+tf('6.4',`Outside a magnet, field lines go from south to north.`,false,`They go from north to south.`);
+tf('6.8',`A current in a wire produces a magnetic field around it.`,true,`Circular field lines around the wire.`);
+tf('6.14',`Reversing the current reverses the direction a motor spins.`,true,`The force on the coil reverses.`);
+tf('6.15',`Holding a magnet still inside a coil induces a voltage.`,false,`The field must be changing to induce a voltage.`);
+tf('6.17',`Transformers work with direct current.`,false,`They only work with alternating current.`);
+tf('6.18',`A step-up transformer increases the voltage.`,true,`More turns on the secondary coil than the primary.`);
+tf('7.5',`Alpha particles are stopped by a sheet of paper.`,true,`Alpha has the lowest penetrating power.`);
+tf('7.5',`Gamma rays have an electric charge.`,false,`Gamma rays are uncharged electromagnetic waves.`);
+tf('7.3',`Isotopes of an element have different numbers of protons.`,false,`Same protons, different neutrons.`);
+tf('7.4',`Radioactive decay is a random process.`,true,`You can't predict when a particular nucleus will decay.`);
+tf('7.12',`Every radioactive isotope has the same half-life.`,false,`Half-lives range from fractions of a second to billions of years.`);
+tf('7.25',`Fusion is the energy source of stars.`,true,`Hydrogen nuclei fuse into helium.`);
+tf('7.21',`Control rods speed up the neutrons in a reactor.`,false,`Control rods absorb neutrons; the moderator slows them.`);
+tf('7.15',`An irradiated object becomes radioactive.`,false,`Irradiation doesn't make it radioactive; contamination is different.`);
+tf('8.2',`The Milky Way is a galaxy.`,true,`It's our galaxy, with billions of stars.`);
+tf('8.3',`g on the Moon is the same as on Earth.`,false,`It's about 1.6 N/kg — much less than 10 N/kg.`);
+tf('8.8',`Blue stars are hotter than red stars.`,true,`Colour relates to surface temperature.`);
+tf('8.9',`The Sun will end its life as a black hole.`,false,`A Sun-like star becomes a white dwarf.`);
+tf('8.5',`Comets have circular orbits.`,false,`Comet orbits are highly elliptical.`);
+tf('8.17',`More distant galaxies show a greater red-shift.`,true,`They're moving away faster.`);
+tf('8.14',`Cosmic microwave background radiation is evidence for the Big Bang.`,true,`It's the leftover radiation from the early universe.`);
+
+/* ---------------- GRAND FINALE (two-step) ---------------- */
+fin('4.11 4.13 4.15',`A <b>2 kg</b> present slides from rest down a smooth (frictionless) chute from the roof, dropping <b>20 m</b> vertically. At the bottom it slides along the floor, and friction brings it to a stop in <b>8 m</b>. What is the average <b>friction force</b> on the floor?`,`50 N`,`GPE at top = m g h = 2 × 10 × 20 = 400 J. All of this becomes KE at the bottom, then friction does 400 J of work to stop it: F = W ÷ d = 400 ÷ 8 = 50 N.`);
+fin('1.6 1.17',`Santa's <b>300 kg</b> sleigh accelerates from rest to <b>12 m/s</b> in <b>4 s</b>. What resultant force acts on it?`,`900 N`,`a = (v − u) ÷ t = 12 ÷ 4 = 3 m/s². F = m × a = 300 × 3 = 900 N.`);
+fin('2.5',`Christmas lights take <b>0.25 A</b> from the <b>230 V</b> mains and are left on for <b>2 hours</b>. How much energy do they transfer?`,`414 000 J`,`t = 2 × 60 × 60 = 7200 s. E = I × V × t = 0.25 × 230 × 7200 = 414 000 J.`);
+fin('3.5 3.6',`A wave has a time period of <b>0.004 s</b> and a wavelength of <b>1.36 m</b>. What is its speed?`,`340 m/s`,`f = 1 ÷ T = 1 ÷ 0.004 = 250 Hz. v = f × λ = 250 × 1.36 = 340 m/s.`);
+fin('1.18 5.3 5.5',`A block of ice (density <b>900 kg/m³</b>, volume <b>0.5 m³</b>) rests on a base of area <b>0.25 m²</b>. What pressure does it exert on the ground? (g = 10 N/kg)`,`18 000 Pa`,`m = ρ × V = 450 kg. W = m × g = 4500 N. p = F ÷ A = 4500 ÷ 0.25 = 18 000 Pa.`);
+fin('5.17 5.21',`A sealed tin of biscuits contains air at <b>100 kPa</b> and <b>27 °C</b>. It's warmed to <b>127 °C</b>. What is the new pressure?`,`133 kPa`,`Convert to kelvin: 300 K and 400 K. p₂ = 100 × 400 ÷ 300 = 133 kPa.`);
+fin('7.13',`A source has an activity of <b>3200 Bq</b> and a half-life of <b>15 minutes</b>. How long until its activity falls to <b>100 Bq</b>?`,`75 minutes`,`3200 → 1600 → 800 → 400 → 200 → 100: 5 half-lives × 15 min = 75 minutes.`);
+fin('8.6',`A satellite travels at <b>7500 m/s</b> in an orbit of radius <b>7.2 × 10⁶ m</b>. How long does one orbit take, in <b>minutes</b>?`,`≈ 100 minutes`,`T = 2πr ÷ v = 2 × π × 7.2 × 10⁶ ÷ 7500 ≈ 6030 s ≈ 100 minutes.`);
+fin('6.19 6.20',`A transformer steps <b>230 V</b> down to <b>23 V</b>. The primary has <b>2000 turns</b> and the secondary current is <b>5 A</b>. Find (a) the secondary turns and (b) the primary current (100% efficient).`,`(a) 200 turns  (b) 0.5 A`,`Ns = 2000 × 23 ÷ 230 = 200. Vp Ip = Vs Is → Ip = 23 × 5 ÷ 230 = 0.5 A.`);
+fin('4.17 5.13',`A <b>2000 W</b> kettle heats <b>2 kg</b> of water from <b>15 °C</b> to <b>100 °C</b> (c = 4200 J/kg °C). Assuming no energy is wasted, how long does it take?`,`357 s (≈ 6 minutes)`,`ΔQ = 2 × 4200 × 85 = 714 000 J. t = E ÷ P = 714 000 ÷ 2000 = 357 s.`);
+fin('1.27',`A <b>60 kg</b> elf on a <b>20 kg</b> sledge is at rest on ice. The elf jumps off backwards at <b>2 m/s</b>. How fast does the sledge move forwards?`,`6 m/s`,`Total momentum before = 0. After: 60 × 2 = 20 × v  →  v = 6 m/s.`);
+
+</script>
+<script>
+/* ========================= CONSTANTS ========================= */
+const STORE_KEY = 'xmasPhysicsQuiz_v2_setup', GAME_KEY = 'xmasPhysicsQuiz_v2_game';
+const PRESETS = [["Rudolph's Rockets",'🦌'],['The Snowmen','⛄'],['Pudding Pals','🍮'],['Cracker Crew','🎉'],['Elf Engineers','🧝'],['Penguin Posse','🐧'],['Gingerbread Gang','🍪'],['Tinsel Titans','✨']];
+const EMOJIS = ['🦌','⛄','🍮','🎉','🧝','🐧','🍪','✨','🎄','🎁','🔔','⭐','🕯️','🧦','🦉','🐻‍❄️'];
+const MIXED = [['🎁','The Selection Box'],['🧦','Stocking Fillers'],['🎄','Under the Tree'],['🔔','Jingle All the Way'],['🍬','Pick ’n’ Mix'],['📜','The Twelve Days of Physics'],['🥧','Mince Pie Medley'],['🎊','Boxing Day Bonanza']];
+const TOPIC_IDS = [1,2,3,4,5,6,7,8];
+const qTopic = Q => parseInt(Q.spec[0]);
+const qTime = Q => Q.time || 40;
+
+/* ========================= STATE ========================= */
+let S = freshState();
+function freshState(){
+  return {
+    phase:'setup', setupTab:'teams', nTeams:6, timeMult:1,
+    teams:PRESETS.map(p=>({name:p[0],emoji:p[1]})),
+    sel: SPEC_TXT.filter(s=>!s.p).map(s=>s.id),
+    cfg:{rounds:4, qpr:10, rapid:true, rapidN:12, finale:true},
+    plan:null, r:0, q:0, marks:{}, rapidScores:{}, wagers:{}, wagerMarks:{}, ref:{}
+  };
+}
+function save(){ try{ localStorage.setItem(S.phase==='setup'?STORE_KEY:GAME_KEY, JSON.stringify(S)); }catch(e){} }
+function load(key=STORE_KEY){ try{ const s=localStorage.getItem(key); return s?JSON.parse(s):null; }catch(e){ return null; } }
+function clearGame(){ try{ localStorage.removeItem(GAME_KEY); }catch(e){} }
+function planValid(P){ try{ return P && P.rounds.every(R=>R.qids.every(i=>(R.mode==='rapid'?TFBANK:BANK)[i])) && (!P.finale || (P.finale.src==='f'?FINALES:BANK)[P.finale.i]); }catch(e){ return false; } }
+
+const T = () => S.teams.slice(0, S.nTeams);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => (Math.round(n*2)/2).toString().replace('.5','½');
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+/* ========================= PLAN BUILDING ========================= */
+function selSet(){ return new Set(S.sel); }
+const usable = (Q,sel) => Q.spec.every(id=>sel.has(id));
+function availableByTopic(sel){
+  const by={}; TOPIC_IDS.forEach(t=>by[t]=[]);
+  BANK.forEach((Q,i)=>{ if(usable(Q,sel)) by[qTopic(Q)].push(i); });
+  return by;
+}
+
+/* Split topics into N rounds.
+   N ≤ topics: merge neighbouring topics (spec order) so rounds are as even as possible.
+   N > topics: give extra rounds to the biggest topics and split them by sub-topic order. */
+function groupRounds(N, by){
+  const topics = TOPIC_IDS.filter(t=>by[t].length);
+  if(!topics.length || N<1) return [];
+  // weight = number of selected spec points in the topic (amount of syllabus content)
+  const sel = selSet();
+  const w = topics.map(t=>SPEC_TXT.filter(x=>x.topic===t && sel.has(x.id)).length || 1);
+  const qn = topics.map(t=>by[t].length);
+  if(N <= topics.length){
+    // contiguous partition of neighbouring topics into N even-sized groups (DP)
+    const n=topics.length, pre=[0]; w.forEach(x=>pre.push(pre[pre.length-1]+x));
+    const best=[...Array(N+1)].map(()=>Array(n+1).fill(Infinity)), cut=[...Array(N+1)].map(()=>Array(n+1).fill(0));
+    best[0][0]=0;
+    for(let k=1;k<=N;k++) for(let j=k;j<=n;j++) for(let i=k-1;i<j;i++){
+      const v=best[k-1][i] + (pre[j]-pre[i])**2; // minimise sum of squares → even rounds
+      if(v<best[k][j]){ best[k][j]=v; cut[k][j]=i; }
+    }
+    const groups=[]; let j=n;
+    for(let k=N;k>=1;k--){ const i=cut[k][j]; groups.unshift({topics:topics.slice(i,j), part:null}); j=i; }
+    return groups.map(g=>({...g, pools:g.topics.map(t=>by[t])}));
+  }
+  // more rounds than topics → split the biggest topics
+  const r = topics.map(()=>1); let extra = N - topics.length;
+  while(extra>0){
+    let bi=-1, bv=0;
+    topics.forEach((t,i)=>{ if(qn[i]/(r[i]+1)>=3 && w[i]/r[i]>bv){ bv=w[i]/r[i]; bi=i; } });
+    if(bi<0) break; r[bi]++; extra--;
+  }
+  const groups=[];
+  topics.forEach((t,i)=>{
+    const list=by[t], k=r[i];
+    for(let p=0;p<k;p++){ const a=Math.round(p*list.length/k), b=Math.round((p+1)*list.length/k);
+      groups.push({topics:[t], part: k>1?[p+1,k]:null, pools:[list.slice(a,b)]}); }
+  });
+  return groups;
+}
+
+function sampleGroup(g, qpr){
+  const total = g.pools.reduce((s,p)=>s+p.length,0);
+  const want = Math.min(qpr, total);
+  // proportional share per topic (largest remainder), at least 1 each where possible
+  const raw = g.pools.map(p=>p.length/total*want);
+  const take = raw.map(Math.floor);
+  let left = want - take.reduce((a,b)=>a+b,0);
+  raw.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{ if(left>0 && take[i]<g.pools[i].length){ take[i]++; left--; } });
+  const out=[];
+  g.pools.forEach((p,i)=>{ const picked = shuffle(p).slice(0,take[i]).sort((a,b)=>a-b); out.push(...picked); });
+  return out;
+}
+
+function roundRules(idx, topics){
+  const base = idx===0
+    ? ['Every team answers <b>every</b> question on their whiteboard — no waiting around!',
+       'When the timer hits zero: <b>BOARDS UP!</b> Late boards don\'t count.',
+       'Calculations: show your working — correct answer <b>with unit</b> for full marks.',
+       'One question each round is a ✨ <b>Golden Bauble</b> — worth double.']
+    : ['Same as before — every team, every question, boards up on zero.'];
+  if(topics.some(t=>[1,4,5,8].includes(t))) base.push('Use <b>g = 10 N/kg</b>.');
+  if(idx>0) base.push('🎉 <b>Cracker Joker:</b> any team that hasn\'t used theirs can play it now to double this round\'s points!');
+  return base;
+}
+
+function buildPlan(){
+  const sel = selSet(), by = availableByTopic(sel), cfg = S.cfg;
+  const totalQ = TOPIC_IDS.reduce((s,t)=>s+by[t].length,0);
+  const rounds=[]; let mixIdx=0;
+  if(totalQ){
+    const groups = groupRounds(Math.min(cfg.rounds, totalQ), by);
+    groups.forEach((g,gi)=>{
+      const qids = sampleGroup(g, cfg.qpr);
+      if(!qids.length) return;
+      let emoji, title;
+      if(g.topics.length===1){ const TT=TOPICS[g.topics[0]]; emoji=TT.emoji; title=TT.theme + (g.part?` (Part ${g.part[0]})`:''); }
+      else { [emoji,title] = MIXED[mixIdx++ % MIXED.length]; }
+      // golden bauble: prefer a 2-mark calculation, else any calculation, else anything
+      const prefer = qids.filter(i=>BANK[i].pts>=2), calcs = qids.filter(i=>BANK[i].kind==='calc');
+      const gPool = prefer.length?prefer:calcs.length?calcs:qids;
+      rounds.push({emoji, title, topics:g.topics, topicLine:g.topics.map(t=>TOPICS[t].name).join(' · '), qids, golden:gPool[Math.floor(Math.random()*gPool.length)]});
+    });
+  }
+  rounds.forEach((R,i)=>R.rules=roundRules(i,R.topics));
+  // quick-fire
+  if(cfg.rapid){
+    const tfs = TFBANK.map((Q,i)=>i).filter(i=>usable(TFBANK[i],sel));
+    if(tfs.length>=4){
+      const n=Math.min(cfg.rapidN, tfs.length);
+      const qids=shuffle(tfs).slice(0,n);
+      rounds.push({mode:'rapid', emoji:'❄️', title:'Snowball Quick-Fire', topicLine:'All selected topics — true or false?', topics:[...new Set(qids.map(i=>qTopic(TFBANK[i])))], qids,
+        rules:[`Number your whiteboard <b>1 to ${n}</b>.`,`Each statement appears for just <b>12 seconds</b> — write <b>T</b> or <b>F</b> and keep up!`,'No going back. Answers revealed at the end — swap boards with another team to mark.','1 point per correct answer.']});
+    }
+  }
+  // finale
+  let finale=null;
+  if(cfg.finale){
+    const fc = FINALES.map((Q,i)=>i).filter(i=>usable(FINALES[i],sel));
+    if(fc.length) finale={src:'f', i:fc[Math.floor(Math.random()*fc.length)]};
+    else {
+      const used=new Set(rounds.filter(R=>!R.mode).flatMap(R=>R.qids));
+      const spare=[]; TOPIC_IDS.forEach(t=>by[t].forEach(i=>{ if(!used.has(i) && BANK[i].kind==='calc') spare.push(i); }));
+      const hard=spare.filter(i=>BANK[i].pts>=2), pick=hard.length?hard:spare;
+      if(pick.length) finale={src:'b', i:pick[Math.floor(Math.random()*pick.length)]};
+    }
+  }
+  S.plan = {rounds, finale, totalQ};
+  save();
+}
+const planRound = () => S.plan.rounds[S.r];
+const roundQs = R => R.qids.map(i=>R.mode==='rapid'?TFBANK[i]:BANK[i]);
+const finaleQ = () => S.plan.finale ? (S.plan.finale.src==='f'?FINALES:BANK)[S.plan.finale.i] : null;
+const isGolden = (R, qi) => !R.mode && R.qids[qi]===R.golden;
+const qPts = (Q, golden) => (Q.pts||1) * (golden?2:1);
+function planMinutes(){
+  if(!S.plan) return 0; let s=0;
+  S.plan.rounds.forEach(R=>{ if(R.mode==='rapid') s+=R.qids.length*12*S.timeMult+180; else s+=roundQs(R).reduce((a,Q)=>a+qTime(Q)*S.timeMult+35,0)+60; });
+  if(S.plan.finale) s+=240;
+  return Math.round(s/60);
+}
+
+/* ========================= SOUND ========================= */
+let actx=null, muted=false;
+function ac(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function bell(freq=880, dur=1.2, vol=.18, delay=0){
+  const c=ac(); if(!c||muted) return; const t=c.currentTime+delay;
+  [1,2.76,5.4].forEach((m,i)=>{ const o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=freq*m;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol/(i+1.5),t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur/(i+1));
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur); });
+}
+function tick(){ const c=ac(); if(!c||muted) return; const t=c.currentTime, o=c.createOscillator(), g=c.createGain(); o.type='square'; o.frequency.value=1400; g.gain.setValueAtTime(.05,t); g.gain.exponentialRampToValueAtTime(.0001,t+.05); o.connect(g).connect(c.destination); o.start(t); o.stop(t+.06); }
+function jingle(){ // Jingle Bells (Pierpont, 1857) opening phrase
+  const E=659,G=784,C=523,D=587; const seq=[[E,.25],[E,.25],[E,.5],[E,.25],[E,.25],[E,.5],[E,.25],[G,.25],[C,.375],[D,.125],[E,.8]];
+  let d=0; seq.forEach(([f,l])=>{ bell(f,0.6,.14,d); d+=l*0.62; });
+}
+function timesUp(){ [0,0.18,0.36].forEach(d=>bell(1046,0.9,.2,d)); }
+function chime(){ bell(784,1,.15,0); bell(1046,1.2,.15,.12); bell(1318,1.4,.15,.24); }
+document.getElementById('muteBtn').onclick=()=>{ muted=!muted; document.getElementById('muteBtn').textContent=muted?'🔕':'🔔'; };
+
+/* ========================= TIMER ========================= */
+let timer={left:0,total:0,running:false,id:null,onEnd:null};
+function setupTimer(sec, onEnd){ stopTimer(); timer={left:sec,total:sec,running:false,id:null,onEnd}; }
+function startTimer(){ if(timer.running||timer.left<=0) return; ac(); timer.running=true;
+  timer.id=setInterval(()=>{ timer.left--; if(timer.left<=5&&timer.left>0) tick(); drawTimer();
+    if(timer.left<=0){ stopTimer(); timesUp(); timer.onEnd&&timer.onEnd(); } },1000); drawTimer(); }
+function stopTimer(){ clearInterval(timer.id); timer.running=false; }
+function toggleTimer(){ timer.running?stopTimer():startTimer(); drawTimer(); }
+function addTime(s){ timer.left=Math.max(0,timer.left+s); timer.total=Math.max(timer.total,timer.left); drawTimer(); }
+function timerHTML(){ return `<div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff22" stroke-width="9"/><circle id="tring" cx="50" cy="50" r="44" fill="none" stroke="#f4c542" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><div class="num" id="tnum"></div></div>`; }
+function drawTimer(){ const el=document.getElementById('timer'); if(!el) return;
+  const f=timer.total?timer.left/timer.total:0; document.getElementById('tring').setAttribute('stroke-dashoffset', 276.5*(1-f));
+  document.getElementById('tring').setAttribute('stroke', timer.left<=5?'#d6453a':'#f4c542');
+  el.classList.toggle('low', timer.left<=5&&timer.left>0); el.classList.toggle('done', timer.left<=0);
+  document.getElementById('tnum').innerHTML = timer.left<=0 ? 'BOARDS<br>UP!' : timer.left;
+  const b=document.getElementById('playBtn'); if(b) b.textContent = timer.running?'⏸ Pause':'▶ Start timer';
+}
+
+/* ========================= SCOREBOARD ========================= */
+function score(i){ return S.teams[i].score||0; }
+function addScore(i, d, anim=true){ S.teams[i].score = Math.round(((S.teams[i].score||0)+d)*2)/2; save(); renderScores(anim?i:null); }
+function renderScores(bumpIdx=null){
+  const el=document.getElementById('scores');
+  if(S.phase==='setup'||S.phase==='final'){ el.style.display='none'; return; } el.style.display='flex';
+  el.innerHTML = T().map((t,i)=>{
+    const jk = t.jokerRound!=null && t.jokerRound===S.r && ['roundIntro','question','reveal','rapid','rapidAnswers','rapidScore'].includes(S.phase);
+    return `<div class="sc ${jk?'joker':''}" title="${jk?'Cracker Joker active — double points this round':''}"><span>${t.emoji}</span><span>${esc(t.name)}${jk?' 🎉':''}</span>
+      <span class="pts ${bumpIdx===i?'bump':''}">${fmt(score(i))}</span>
+      <button class="adj" onclick="addScore(${i},-1)" title="−1">−</button><button class="adj" onclick="addScore(${i},1)" title="+1">+</button></div>`;
+  }).join('');
+}
+
+/* ========================= RENDER ========================= */
+const stage = document.getElementById('stage');
+function go(phase, extra={}){ Object.assign(S,extra,{phase}); save(); render(); }
+
+function render(){
+  stopTimer();
+  const p=S.phase;
+  stage.classList.toggle('setup-mode', p==='setup');
+  if(p==='setup') renderSetup();
+  else if(p==='howto') renderHowTo();
+  else if(p==='roundIntro') renderRoundIntro();
+  else if(p==='question') renderQuestion(false);
+  else if(p==='reveal') renderQuestion(true);
+  else if(p==='leaderboard') renderLeaderboard();
+  else if(p==='rapid') renderRapid();
+  else if(p==='rapidAnswers') renderRapidAnswers();
+  else if(p==='rapidScore') renderRapidScore();
+  else if(p==='wagerSet') renderWagerSet();
+  else if(p==='wagerQ') renderWagerQ(false);
+  else if(p==='wagerReveal') renderWagerQ(true);
+  else if(p==='final') renderFinal();
+  renderScores();
+  fitStage();
+}
+function fitStage(){
+  let f=1; stage.style.fontSize='';
+  if(S.phase==='setup') return;
+  while(stage.scrollHeight>stage.clientHeight+2 && f>0.62){ f-=0.04; stage.style.fontSize=f+'em'; }
+}
+addEventListener('resize',()=>fitStage());
+
+/* ========================= SETUP ========================= */
+let expanded = new Set();
+function renderSetup(){
+  const saved = load(GAME_KEY);
+  const canResume = saved && saved.phase && !['setup','final'].includes(saved.phase) && planValid(saved.plan);
+  if(!S.plan) buildPlan();
+  const tab = S.setupTab;
+  const keepScroll = document.querySelector('.tabbody')?.scrollTop || 0;
+  stage.innerHTML = `<div class="setup">
+    <div class="setup-head">
+      <div class="fancy setup-title">🎄 The Great Christmas Physics Quiz ⚛️</div>
+      <div class="sub">Edexcel International GCSE Physics · all 8 topics · choose exactly what to test</div>
+    </div>
+    ${canResume?`<div class="row" style="justify-content:center"><button class="btn-gold" onclick="resume()">↻ Resume saved quiz (${esc(saved.plan.rounds[saved.r]?.title||'')})</button></div>`:''}
+    <div class="card setup-card">
+      <div class="tabs">
+        ${[['teams','1 · Teams'],['content','2 · Topics & spec points'],['rounds','3 · Rounds & preview']].map(([k,l])=>`<button class="tab ${tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}
+      </div>
+      <div class="tabbody">${tab==='teams'?setupTeams():tab==='content'?setupContent():setupRounds()}</div>
+    </div>
+    <div class="setup-foot">
+      <div class="summary">${summaryLine()}</div>
+      <div class="row">
+        <button class="btn-ghost" onclick="showKey()">📋 Answer key</button>
+        ${tab!=='rounds'?`<button class="btn-green" onclick="setTab('${tab==='teams'?'content':'rounds'}')">Next →</button>`:''}
+        <button class="btn-red big" onclick="startQuiz()">Let's go! 🎅</button>
+      </div>
+    </div>
+  </div>`;
+  const tb=document.querySelector('.tabbody'); if(tb) tb.scrollTop=keepScroll;
+  wireSetup();
+}
+function setTab(t){ readNames(); S.setupTab=t; save(); const tb=document.querySelector('.tabbody'); if(tb) tb.scrollTop=0; renderSetup(); document.querySelector('.tabbody').scrollTop=0; }
+function summaryLine(){
+  const P=S.plan; const nPts=S.sel.length;
+  if(!P||!P.rounds.length) return `<span class="warn">⚠️ No questions match your selection — tick some spec points in tab 2.</span>`;
+  const main=P.rounds.filter(R=>!R.mode), nq=main.reduce((s,R)=>s+R.qids.length,0);
+  return `📚 <b>${nPts}</b> spec points selected · <b>${P.totalQ}</b> questions available → this quiz: <b>${main.length}</b> round${main.length!==1?'s':''} · <b>${nq}</b> questions${P.rounds.some(R=>R.mode)?' + quick-fire':''}${P.finale?' + finale':''} · about <b>${planMinutes()} min</b>`;
+}
+
+function setupTeams(){
+  return `<div class="row" style="margin-bottom:.8em"><b>Number of teams:</b>
+      <select id="nTeams">${[2,3,4,5,6,7,8].map(n=>`<option ${n===S.nTeams?'selected':''}>${n}</option>`).join('')}</select>
+      <span class="explain">Click an emoji to change it.</span></div>
+    <div class="teams-grid">${S.teams.slice(0,S.nTeams).map((t,i)=>`
+      <div class="team-in"><span class="em" title="Click to change" onclick="cycleEmoji(${i})">${t.emoji}</span><input value="${esc(t.name)}" data-i="${i}" maxlength="22"></div>`).join('')}</div>`;
+}
+
+function qCount(id, sel){ // questions that use this spec point AND are usable with the current selection
+  let n=0; BANK.forEach(Q=>{ if(Q.spec.includes(id) && usable(Q,sel)) n++; }); TFBANK.forEach(Q=>{ if(Q.spec.includes(id) && usable(Q,sel)) n++; }); return n;
+}
+function qCountAll(id){ let n=0; [...BANK,...TFBANK].forEach(Q=>{ if(Q.spec.includes(id)) n++; }); return n; }
+function setupContent(){
+  const sel=selSet(), by=availableByTopic(sel);
+  return `<div class="row presets"><span class="label-small">Quick select:</span>
+      <button class="btn-ghost sm" onclick="preset('all')">Everything</button>
+      <button class="btn-ghost sm" onclick="preset('nonp')">Paper 1 content (no P)</button>
+      <button class="btn-ghost sm" onclick="preset('p')">P points only</button>
+      <button class="btn-ghost sm" onclick="preset('none')">Clear all</button>
+      <span class="explain" style="font-size:.8em">A question is only used when <i>all</i> the spec points it tests are ticked. <b class="pbadge">P</b> = Paper 2 only.</span></div>
+    <div class="topics">${TOPIC_IDS.map(t=>{
+      const pts=SPEC_TXT.filter(s=>s.topic===t), on=pts.filter(s=>sel.has(s.id)).length, open=expanded.has(t);
+      const tfN=TFBANK.filter(Q=>qTopic(Q)===t&&usable(Q,sel)).length;
+      return `<div class="topic ${on?'':'off'}">
+        <label class="trow"><input type="checkbox" data-topic="${t}" ${on===pts.length?'checked':''} ${on>0&&on<pts.length?'data-ind="1"':''}>
+          <span class="temoji">${TOPICS[t].emoji}</span><span class="tname"><b>${t}</b> ${TOPICS[t].name}</span></label>
+        <span class="meta">${on}/${pts.length} points · ${by[t].length} questions · ${tfN} true/false</span>
+        <button class="btn-ghost sm" onclick="toggleExpand(${t})">${open?'▾ Hide':'▸ Spec points'}</button>
+        ${open?`<div class="points">
+          <div class="row" style="gap:.4em;margin:.2em 0 .4em"><button class="btn-ghost xs" onclick="topicPreset(${t},'all')">All</button><button class="btn-ghost xs" onclick="topicPreset(${t},'nonp')">No P</button><button class="btn-ghost xs" onclick="topicPreset(${t},'none')">None</button></div>
+          ${pts.map(s=>`<label class="pt ${sel.has(s.id)?'on':''}"><input type="checkbox" data-pt="${s.id}" ${sel.has(s.id)?'checked':''}>
+          <span class="pid">${s.id}${s.p?'<b class="pbadge">P</b>':''}</span><span class="plabel">${esc(s.label)}</span><span class="pcount" title="Questions testing this point (total in bank)">${qCountAll(s.id)} Q</span></label>`).join('')}
+        </div>`:''}
+      </div>`; }).join('')}</div>`;
+}
+function setupRounds(){
+  const P=S.plan, c=S.cfg;
+  const opt=(arr,v)=>arr.map(n=>`<option value="${n}" ${n==v?'selected':''}>${n}</option>`).join('');
+  return `<div class="cfg-grid">
+      <label><span>Number of main rounds</span><select id="cfgRounds">${opt([1,2,3,4,5,6,7,8,9,10,12],c.rounds)}</select></label>
+      <label><span>Questions per round</span><select id="cfgQpr">${opt([4,5,6,8,10,12,15],c.qpr)}</select></label>
+      <label><span>Timers</span><select id="tm"><option value="0.75" ${S.timeMult==0.75?'selected':''}>Speedy (×0.75)</option><option value="1" ${S.timeMult==1?'selected':''}>Normal</option><option value="1.5" ${S.timeMult==1.5?'selected':''}>Relaxed (×1.5)</option></select></label>
+      <label><span>❄️ Quick-fire true/false round</span><select id="cfgRapid"><option value="0" ${!c.rapid?'selected':''}>Off</option>${[8,10,12,15].map(n=>`<option value="${n}" ${c.rapid&&c.rapidN==n?'selected':''}>${n} statements</option>`).join('')}</select></label>
+      <label><span>🎁 Grand finale wager</span><select id="cfgFinale"><option value="1" ${c.finale?'selected':''}>On</option><option value="0" ${!c.finale?'selected':''}>Off</option></select></label>
+      <label><span>&nbsp;</span><button class="btn-gold" onclick="reshuffle()">🎲 Reshuffle questions</button></label>
+    </div>
+    <div class="explain" style="font-size:.8em;margin:.5em 0">When there are fewer rounds than topics, neighbouring topics are merged into mixed rounds of similar size. With more rounds than topics, the biggest topics are split into parts (in spec order). Questions are picked at random from each round's pool — press 🎲 for a fresh set.</div>
+    <div class="label-small">Round plan</div>
+    <div class="plan">${P&&P.rounds.length?P.rounds.map((R,i)=>`<div class="plan-row"><span class="pn">${i+1}</span><span class="pe">${R.emoji}</span><span class="pt2"><b>${R.title}</b><br><span class="explain">${R.topicLine}</span></span><span class="pc">${R.qids.length} ${R.mode?'statements':'questions'}</span></div>`).join('')
+      + (P.finale?`<div class="plan-row"><span class="pn">★</span><span class="pe">🎁</span><span class="pt2"><b>Grand Finale</b><br><span class="explain">${finaleQ().spec.map(id=>TOPICS[parseInt(id)].name).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')} — wager round</span></span><span class="pc">1 question</span></div>`:'')
+      :'<div class="warn">No questions available — choose some spec points.</div>'}</div>`;
+}
+function wireSetup(){
+  const g=id=>document.getElementById(id);
+  if(g('nTeams')) g('nTeams').onchange=e=>{ readNames(); S.nTeams=+e.target.value; save(); renderSetup(); };
+  stage.querySelectorAll('.team-in input').forEach(inp=>inp.oninput=()=>{ S.teams[+inp.dataset.i].name=inp.value; save(); });
+  stage.querySelectorAll('input[data-ind]').forEach(el=>el.indeterminate=true);
+  stage.querySelectorAll('input[data-topic]').forEach(el=>el.onchange=()=>{ const t=+el.dataset.topic; topicPreset(t, el.checked?'all':'none'); });
+  stage.querySelectorAll('input[data-pt]').forEach(el=>el.onchange=()=>{ const s=selSet(); el.checked?s.add(el.dataset.pt):s.delete(el.dataset.pt); setSel(s); });
+  const cfg=(id,fn)=>{ if(g(id)) g(id).onchange=e=>{ fn(e.target.value); buildPlan(); renderSetup(); }; };
+  cfg('cfgRounds',v=>S.cfg.rounds=+v); cfg('cfgQpr',v=>S.cfg.qpr=+v);
+  cfg('cfgRapid',v=>{ S.cfg.rapid=v!=='0'; if(v!=='0') S.cfg.rapidN=+v; });
+  cfg('cfgFinale',v=>S.cfg.finale=v==='1'); cfg('tm',v=>S.timeMult=+v);
+}
+function setSel(s){ S.sel=SPEC_TXT.map(x=>x.id).filter(id=>s.has(id)); buildPlan(); renderSetup(); }
+function preset(k){ setSel(new Set(SPEC_TXT.filter(s=>k==='all'||(k==='nonp'&&!s.p)||(k==='p'&&s.p)).map(s=>s.id))); }
+function topicPreset(t,k){ const s=selSet(); SPEC_TXT.filter(x=>x.topic===t).forEach(x=>{ s.delete(x.id); if(k==='all'||(k==='nonp'&&!x.p)) s.add(x.id); }); setSel(s); }
+function toggleExpand(t){ expanded.has(t)?expanded.delete(t):expanded.add(t); renderSetup(); }
+function reshuffle(){ buildPlan(); renderSetup(); bell(1046,.6,.1); }
+function readNames(){ stage.querySelectorAll('.team-in input').forEach(inp=>S.teams[+inp.dataset.i].name=inp.value||('Team '+(+inp.dataset.i+1))); }
+function cycleEmoji(i){ readNames(); const k=EMOJIS.indexOf(S.teams[i].emoji); S.teams[i].emoji=EMOJIS[(k+1)%EMOJIS.length]; save(); renderSetup(); }
+function resume(){ const s=load(GAME_KEY); if(s){ S=s; render(); } }
+function startQuiz(){
+  readNames();
+  if(!S.plan||!S.plan.rounds.length){ alert('No questions match your selection. Tick some spec points in tab 2 first.'); return; }
+  save(); S.teams.forEach(t=>{t.score=0;t.jokerRound=null;}); S.r=0; S.q=0; S.marks={}; S.rapidScores={}; S.wagers={}; S.wagerMarks={}; S.ref={};
+  ac(); jingle(); go('howto');
+}
+
+/* ---- How to play ---- */
+function renderHowTo(){
+  const P=S.plan, main=P.rounds.filter(R=>!R.mode).length;
+  stage.innerHTML = `<div class="center">
+    <h2>How to play</h2>
+    <div class="card rules"><ul>
+      <li>📝 Each team needs a <b>mini-whiteboard</b> (or paper) and a pen. <b>Every team answers every question</b> at the same time.</li>
+      <li>⏱️ When the timer runs out: <b>BOARDS UP!</b> Late answers don't count.</li>
+      <li>✅ Calculations need the <b>unit</b>. Some questions are worth 2 points (partial credit possible).</li>
+      <li>✨ <b>Golden Bauble</b> questions are worth <b>double</b>.</li>
+      <li>🎉 Each team has <b>one Cracker Joker</b>: play it at the start of any round to <b>double</b> that round's points.</li>
+      <li>🗓️ Tonight: <b>${main} round${main!==1?'s':''}</b>${P.rounds.some(R=>R.mode)?', a ❄️ <b>quick-fire</b> true/false blizzard':''}${P.finale?', then the 🏆 <b>Grand Finale</b>: wager your points on one last question…':''}</li>
+    </ul></div>
+    <div class="sub" style="font-size:.85em">Teacher keys: <kbd>Space</kbd> start/pause timer · <kbd>Enter</kbd> or <kbd>→</kbd> next · <kbd>F</kbd> full screen · click team scores <kbd>±</kbd> to adjust</div>
+    <button class="btn-red big" onclick="go('roundIntro',{r:0,q:0})">Round 1 →</button>
+  </div>`;
+}
+
+/* ---- Round intro ---- */
+function renderRoundIntro(){
+  const R=planRound();
+  stage.innerHTML = `<div class="center">
+    <div class="round-emoji">${R.emoji}</div>
+    <div class="round-num">Round ${S.r+1} of ${S.plan.rounds.length}</div>
+    <h1 class="round-title">${R.title}</h1>
+    <div class="chip">${R.topicLine}</div>
+    <div class="card rules"><ul>${R.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+    <div class="label-small">🎉 Cracker Jokers — click a team to play theirs this round</div>
+    <div class="jokers">${T().map((t,i)=>{ const used=t.jokerRound!=null&&t.jokerRound!==S.r, on=t.jokerRound===S.r;
+      return `<button class="jk ${on?'on':''} ${used?'used':''}" ${used?'disabled':''} onclick="toggleJoker(${i})">${t.emoji} ${esc(t.name)} ${on?'🎉 PLAYED':used?'(used)':''}</button>`; }).join('')}</div>
+    <button class="btn-red big" onclick="beginRound()">Start round →</button>
+  </div>`;
+  bell(1046,1,.12);
+}
+function toggleJoker(i){ const t=S.teams[i]; if(t.jokerRound===S.r) t.jokerRound=null; else if(t.jokerRound==null) { t.jokerRound=S.r; chime(); } save(); renderRoundIntro(); renderScores(); fitStage(); }
+function beginRound(){ S.q=0; go(planRound().mode==='rapid'?'rapid':'question'); }
+
+/* ---- Question / Reveal ---- */
+function renderQuestion(reveal){
+  const R=planRound(), Qs=roundQs(R), Q=Qs[S.q], key=`${S.r}-${S.q}`, golden=isGolden(R,S.q), pts=qPts(Q,golden);
+  const marks=S.marks[key]||{};
+  let optsHTML='';
+  if(reveal && (Q.kind==='mcq'||Q.kind==='order')){ optsHTML=''; }
+  else if(Q.kind==='mcq' && !Q.compactOpts){
+    optsHTML = `<div class="opts">${Q.opts.map((o,i)=>`<div class="opt"><span class="L">${'ABCD'[i]}</span><span>${o}</span></div>`).join('')}</div>`;
+  } else if(Q.kind==='order'){
+    optsHTML = `<div class="order-items">${Q.opts.map((o,i)=>`<div class="opt"><span class="L">${'ABCDEFG'[i]}</span><span>${o}</span></div>`).join('')}</div>`;
+  }
+  const hint = Q.kind==='mcq' ? 'Write the letter A, B, C or D' : Q.kind==='order' ? `Write the ${Q.opts.length} letters in order` : 'Write your answer + unit';
+  stage.innerHTML = `
+    <div class="qhead">
+      <span class="chip red">${R.emoji} Round ${S.r+1}: ${R.title}</span>
+      <span class="chip">Q${S.q+1} / ${Qs.length}</span>
+      ${golden?'<span class="golden">✨ GOLDEN BAUBLE ×2</span>':''}
+      <span class="spacer"></span>
+      <span class="chip gold">${fmt(pts)} pt${pts>1?'s':''}</span>
+      <span class="chip" title="Specification reference" style="font-size:.75em;opacity:.75">spec ${Q.spec.join(', ')}</span>
+    </div>
+    <div class="qbody ${reveal?'revealed':''}">
+      <div class="qmain">
+        <div class="qtext">${Q.q}</div>
+        ${Q.fig&&!reveal?`<div class="fig">${Q.fig}</div>`:''}
+        ${optsHTML}
+        ${reveal?`
+          <div style="display:flex;gap:1em;align-items:flex-start">${Q.fig?`<div class="fig" style="flex:none">${Q.fig}</div>`:''}
+          <div style="flex:1;display:flex;flex-direction:column;gap:.6em"><div class="answer">🎁 ${Q.ans}</div>
+          <div class="explain">${Q.explain}</div></div></div>
+          <div class="label-small">Click each team that got it right (click again for half marks, again to clear)</div>
+          <div class="markrow">${T().map((t,i)=>{ const m=marks[i]||0; const dbl=t.jokerRound===S.r?2:1;
+            return `<button class="mark ${m===1?'full':m===0.5?'half':''}" onclick="cycleMark(${i})">${t.emoji} ${esc(t.name)} <span class="st">${m?('+'+fmt(m*pts*dbl)):'–'}</span></button>`; }).join('')}
+            <button class="btn-ghost" onclick="markAll()">All correct</button></div>`
+        : `<div class="howto-answer">✏️ ${hint} — boards up when the timer ends!</div>`}
+      </div>
+      <div class="qside">
+        ${timerHTML()}
+        ${reveal?'':`<button id="playBtn" class="btn-gold" onclick="toggleTimer()">▶ Start timer</button>
+        <div class="row"><button class="btn-ghost" onclick="addTime(-10)">−10s</button><button class="btn-ghost" onclick="addTime(15)">+15s</button></div>`}
+        <div class="spacer"></div>
+        ${reveal?`<button class="btn-red big" onclick="nextQ()">${S.q+1<Qs.length?'Next question →':'End of round →'}</button>`
+               :`<button class="btn-green big" onclick="go('reveal')">Reveal answer →</button>`}
+      </div>
+    </div>`;
+  if(reveal){ timer.left=0; timer.total=1; drawTimer(); chime(); }
+  else { setupTimer(Math.max(10,Math.round(qTime(Q)*S.timeMult/5)*5), null); drawTimer(); }
+}
+function cycleMark(i){ const key=`${S.r}-${S.q}`; const m=S.marks[key]=S.marks[key]||{}; const v=m[i]||0; m[i]= v===0?1 : v===1?0.5 : 0; save(); renderQuestion(true); fitStage(); }
+function markAll(){ const key=`${S.r}-${S.q}`; const m=S.marks[key]={}; T().forEach((_,i)=>m[i]=1); save(); renderQuestion(true); fitStage(); }
+function nextQ(){
+  const R=planRound(), Qs=roundQs(R), Q=Qs[S.q], key=`${S.r}-${S.q}`, pts=qPts(Q,isGolden(R,S.q)), m=S.marks[key]||{};
+  if(!S.ref[key]){ T().forEach((t,i)=>{ if(m[i]) addScore(i, m[i]*pts*(t.jokerRound===S.r?2:1)); }); S.ref[key]=true; }
+  if(S.q+1<Qs.length){ S.q++; go('question'); } else go('leaderboard');
+}
+function afterLeaderboard(){
+  if(S.r+1<S.plan.rounds.length) go('roundIntro',{r:S.r+1,q:0});
+  else if(S.plan.finale) go('wagerSet');
+  else go('final');
+}
+
+/* ---- Leaderboard ---- */
+function renderLeaderboard(){
+  const list = T().map((t,i)=>({t,i,s:score(i)})).sort((a,b)=>b.s-a.s);
+  const max=Math.max(1,...list.map(x=>x.s));
+  const last = S.r===S.plan.rounds.length-1;
+  stage.innerHTML = `<div class="center">
+    <h2>🏆 Leaderboard after Round ${S.r+1}</h2>
+    <div class="lb">${list.map((x,k)=>`<div class="lbrow"><span style="width:1.6em">${['🥇','🥈','🥉'][k]||''}</span><span class="nm">${x.t.emoji} ${esc(x.t.name)}</span><div class="bar"><div class="fill" data-w="${Math.max(0,x.s)/max*100}"></div></div><span class="v">${fmt(x.s)}</span></div>`).join('')}</div>
+    <button class="btn-red big" onclick="afterLeaderboard()">${!last?'Round '+(S.r+2)+' →':S.plan.finale?'The Grand Finale →':'Final results 🏆'}</button>
+  </div>`;
+  requestAnimationFrame(()=>setTimeout(()=>stage.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'),50));
+  jingle();
+}
+
+/* ---- Rapid round ---- */
+function renderRapid(){
+  const R=planRound(), Qs=roundQs(R), Q=Qs[S.q];
+  stage.innerHTML = `<div class="center">
+    <div class="row"><span class="chip red">${R.emoji} ${R.title}</span>${T().some(t=>t.jokerRound===S.r)?'<span class="chip gold">🎉 Jokers active</span>':''}</div>
+    <div class="rapid-n">${S.q+1}</div>
+    <div class="rapid-q">${Q.q}</div>
+    <div class="sub">True or false? Write <b>T</b> or <b>F</b> next to number ${S.q+1}</div>
+    ${timerHTML()}
+    <div class="row"><button id="playBtn" class="btn-gold" onclick="toggleTimer()">⏸ Pause</button><button class="btn-ghost" onclick="rapidNext()">Skip ahead →</button></div>
+  </div>`;
+  setupTimer(Math.round(12*S.timeMult), ()=>{ const q=S.q; setTimeout(()=>{ if(S.phase==='rapid'&&S.q===q) rapidNext(); },900); });
+  drawTimer(); startTimer();
+}
+function rapidNext(){ stopTimer(); const R=planRound(); if(S.q+1<R.qids.length){ S.q++; save(); renderRapid(); fitStage(); } else go('rapidAnswers'); }
+function renderRapidAnswers(){
+  const Qs=roundQs(planRound());
+  stage.innerHTML = `<div class="center">
+    <h2>❄️ Quick-Fire Answers</h2>
+    <div class="sub">Swap boards with the team next to you and mark them!</div>
+    <div class="card ans-list">${Qs.map((Q,i)=>`<div><b>${i+1}.</b> <span class="tf ${Q.tf?'T':'F'}">${Q.tf?'T':'F'}</span>${Q.q} <span class="explain">— ${Q.explain}</span></div>`).join('')}</div>
+    <button class="btn-red big" onclick="go('rapidScore')">Enter scores →</button>
+  </div>`;
+  chime();
+}
+function renderRapidScore(){
+  const n=planRound().qids.length;
+  stage.innerHTML = `<div class="center">
+    <h2>How many did each team get? (out of ${n})</h2>
+    <div class="score-grid">${T().map((t,i)=>`<div class="card"><span><b>${t.emoji} ${esc(t.name)}</b>${t.jokerRound===S.r?' 🎉×2':''}</span>
+      <div class="stepper"><button onclick="stepRapid(${i},-1)">−</button><span class="val">${S.rapidScores[i]||0}</span><button onclick="stepRapid(${i},1)">+</button></div></div>`).join('')}</div>
+    <button class="btn-red big" onclick="commitRapid()">Add to scores →</button>
+  </div>`;
+}
+function stepRapid(i,d){ S.rapidScores[i]=Math.max(0,Math.min(planRound().qids.length,(S.rapidScores[i]||0)+d)); save(); renderRapidScore(); fitStage(); }
+function commitRapid(){ const key='rapid'; if(!S.ref[key]){ T().forEach((t,i)=>{ const v=S.rapidScores[i]||0; if(v) addScore(i, v*(t.jokerRound===S.r?2:1)); }); S.ref[key]=true; } go('leaderboard'); }
+
+/* ---- Wager finale ---- */
+function renderWagerSet(){
+  const F=finaleQ(), topics=[...new Set(F.spec.map(id=>TOPICS[parseInt(id)].name))].join(' & ');
+  stage.innerHTML = `<div class="center">
+    <div class="round-emoji">🎁</div>
+    <h1 class="round-title">The Grand Finale</h1>
+    <div class="card rules"><ul>
+      <li>One last question. Topic: <b>${topics}</b>.</li>
+      <li>Secretly write a <b>wager</b> on your board — anything from 0 up to your current score.</li>
+      <li>Get it right: <b>win</b> your wager. Get it wrong: <b>lose</b> it.</li>
+      <li>Boards up — the teacher records each wager below.</li>
+    </ul></div>
+    <div class="score-grid">${T().map((t,i)=>`<div class="card"><span><b>${t.emoji} ${esc(t.name)}</b> <span class="explain">(max ${fmt(Math.max(0,score(i)))})</span></span>
+      <div class="stepper"><button onclick="stepWager(${i},-5)">−5</button><button onclick="stepWager(${i},-1)">−</button><span class="val">${S.wagers[i]||0}</span><button onclick="stepWager(${i},1)">+</button><button onclick="stepWager(${i},5)">+5</button></div></div>`).join('')}</div>
+    <button class="btn-red big" onclick="go('wagerQ')">Reveal the final question →</button>
+  </div>`;
+  jingle();
+}
+function stepWager(i,d){ S.wagers[i]=Math.max(0,Math.min(Math.floor(score(i)),(S.wagers[i]||0)+d)); save(); renderWagerSet(); fitStage(); }
+function renderWagerQ(reveal){
+  const F=finaleQ();
+  stage.innerHTML = `
+    <div class="qhead"><span class="chip red">🎁 Grand Finale</span><span class="spacer"></span><span class="chip" style="font-size:.75em;opacity:.75">spec ${F.spec.join(', ')}</span></div>
+    <div class="qbody ${reveal?'revealed':''}"><div class="qmain">
+      <div class="qtext">${F.q}</div>
+      ${F.fig?`<div class="fig">${F.fig}</div>`:''}
+      ${reveal?`<div class="answer">🎁 ${F.ans}</div><div class="explain">${F.explain}</div>
+        <div class="label-small">Click the teams that got it right</div>
+        <div class="markrow">${T().map((t,i)=>{ const ok=S.wagerMarks[i]; const w=S.wagers[i]||0;
+          return `<button class="mark ${ok?'full':''}" onclick="S.wagerMarks[${i}]=!S.wagerMarks[${i}];save();renderWagerQ(true);fitStage()">${t.emoji} ${esc(t.name)} <span class="st">${ok?'+':'−'}${w}</span></button>`; }).join('')}</div>`
+      :`<div class="howto-answer">✏️ Show your working on the board — answer with unit.</div>`}
+    </div><div class="qside">${timerHTML()}
+      ${reveal?'':`<button id="playBtn" class="btn-gold" onclick="toggleTimer()">▶ Start timer</button><div class="row"><button class="btn-ghost" onclick="addTime(15)">+15s</button></div>`}
+      <div class="spacer"></div>
+      ${reveal?`<button class="btn-red big" onclick="commitWager()">Final results 🏆</button>`:`<button class="btn-green big" onclick="go('wagerReveal')">Reveal answer →</button>`}
+    </div></div>`;
+  if(reveal){ timer.left=0; timer.total=1; drawTimer(); chime(); } else { setupTimer(Math.round(Math.max(90,qTime(F)+30)*S.timeMult), null); drawTimer(); }
+}
+function commitWager(){ if(!S.ref.wager){ T().forEach((t,i)=>{ const w=S.wagers[i]||0; if(w) addScore(i, S.wagerMarks[i]?w:-w); }); S.ref.wager=true; } go('final'); }
+
+/* ---- Final ---- */
+function renderFinal(){
+  const list=T().map((t,i)=>({t,s:score(i)})).sort((a,b)=>b.s-a.s);
+  const order=[list[1],list[0],list[2]].filter(Boolean), h={0:'5.5em',1:'3.8em',2:'2.6em'}, col={0:'#f4c542',1:'#d9dde3',2:'#d99a5b'};
+  stage.innerHTML = `<div class="center">
+    <h1>Merry Christmas! 🎄</h1>
+    <div class="podium">${order.map(x=>{ const k=list.indexOf(x); return `<div class="pod"><div class="e">${x.t.emoji}</div><div class="who">${esc(x.t.name)}<br>${fmt(x.s)} pts</div><div class="blk" style="height:${h[k]};background:${col[k]}">${k+1}</div></div>`; }).join('')}</div>
+    ${list.length>3?`<div class="sub">${list.slice(3).map((x,k)=>`${k+4}. ${x.t.emoji} ${esc(x.t.name)} — ${fmt(x.s)}`).join(' &nbsp;·&nbsp; ')}</div>`:''}
+    <button class="btn-ghost" onclick="backToSetup()">Back to setup</button>
+  </div>`;
+  jingle(); confetti=true;
+}
+function backToSetup(){ confetti=false; clearGame(); S.phase='setup'; S.teams.forEach(t=>{t.score=0;t.jokerRound=null;}); save(); render(); }
+
+/* ========================= NAV / KEYS ========================= */
+function advance(){
+  const p=S.phase;
+  if(p==='howto') go('roundIntro',{r:0,q:0});
+  else if(p==='roundIntro') beginRound();
+  else if(p==='question') go('reveal');
+  else if(p==='reveal') nextQ();
+  else if(p==='leaderboard') afterLeaderboard();
+  else if(p==='rapidAnswers') go('rapidScore');
+  else if(p==='rapidScore') commitRapid();
+  else if(p==='wagerSet') go('wagerQ');
+  else if(p==='wagerQ') go('wagerReveal');
+  else if(p==='wagerReveal') commitWager();
+}
+document.addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+  if(document.getElementById('overlay').style.display==='flex'){ if(e.key==='Escape') hideKey(); return; }
+  if(S.phase==='setup') return;
+  if(e.key===' '){ e.preventDefault(); if(document.getElementById('timer')) toggleTimer(); }
+  else if(e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); advance(); }
+  else if(e.key==='f'||e.key==='F') toggleFS();
+});
+function toggleFS(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+function confirmReset(){
+  if(S.phase==='setup' || confirm('Go back to the setup menu? The current game\'s scores will be lost.')){
+    stopTimer(); confetti=false; clearGame(); S.phase='setup'; S.teams.forEach(t=>{t.score=0;t.jokerRound=null;}); save(); render();
+  }
+}
+
+/* ========================= ANSWER KEY ========================= */
+function keyItem(Q, golden){
+  const opts = Q.opts && Q.kind!=='tf' && !Q.compactOpts ? `<br><small>${Q.opts.map((o,i)=>'ABCDEFG'[i]+') '+o).join(' &nbsp; ')}</small>` : '';
+  const a = Q.kind==='tf' ? (Q.tf?'TRUE':'FALSE')+' — '+Q.explain : Q.ans+(golden?' ✨ (Golden Bauble: double)':'')+' — '+Q.explain;
+  return `<li>${Q.q}${Q.fig?' <i>[diagram]</i>':''}${opts}<br><span class="a">→ ${a}</span> <small>[${Q.spec.join(', ')}]</small></li>`;
+}
+function showKey(){
+  if(S.phase==='setup'){ readNames(); }
+  if(!S.plan) buildPlan();
+  const P=S.plan, box=document.getElementById('overlayBox');
+  box.innerHTML = `<div class="noprint" style="display:flex;gap:.5em;justify-content:flex-end"><button style="background:#14532d" onclick="window.print()">🖨️ Print</button><button style="background:#a8281f" onclick="hideKey()">✕ Close</button></div>
+  <h2 style="color:#a8281f;font-family:var(--title);font-size:2em;margin:.2em 0">Christmas Physics Quiz — Answer Key</h2>
+  <p>Edexcel International GCSE Physics. g = 10 N/kg. This key matches the current set of questions — pressing 🎲 Reshuffle will change them.</p>
+  ${P.rounds.length?P.rounds.map((R,ri)=>`<h3>Round ${ri+1}: ${R.title} — ${R.topicLine}</h3><ol>${roundQs(R).map((Q,qi)=>keyItem(Q,isGolden(R,qi))).join('')}</ol>`).join(''):'<p>No questions selected.</p>'}
+  ${P.finale?`<h3>Grand Finale</h3><ol>${keyItem(finaleQ(),false)}</ol>`:''}`;
+  document.getElementById('overlay').style.display='flex';
+}
+function hideKey(){ document.getElementById('overlay').style.display='none'; }
+document.getElementById('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') hideKey(); });
+
+/* ========================= SNOW / CONFETTI ========================= */
+const cv=document.getElementById('snow'), cx=cv.getContext('2d'); let flakes=[], confetti=false, bits=[];
+function resize(){ cv.width=innerWidth; cv.height=innerHeight; } addEventListener('resize',resize); resize();
+for(let i=0;i<110;i++) flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.6+0.8,s:Math.random()*0.6+0.25,d:Math.random()*Math.PI*2});
+const CC=['#f4c542','#d6453a','#3fae6a','#fff8e7','#9fd8ff'];
+function frame(){
+  cx.clearRect(0,0,cv.width,cv.height); cx.fillStyle='rgba(255,255,255,.75)';
+  for(const f of flakes){ f.y+=f.s; f.d+=0.01; f.x+=Math.sin(f.d)*0.35; if(f.y>cv.height+5){f.y=-5;f.x=Math.random()*cv.width;} cx.beginPath(); cx.arc(f.x,f.y,f.r,0,7); cx.fill(); }
+  if(confetti){ if(bits.length<260) for(let k=0;k<4;k++) bits.push({x:Math.random()*cv.width,y:-10,vx:(Math.random()-.5)*2,vy:Math.random()*2+2,a:Math.random()*6,va:(Math.random()-.5)*.3,c:CC[Math.floor(Math.random()*CC.length)]});
+    for(const b of bits){ b.x+=b.vx; b.y+=b.vy; b.a+=b.va; if(b.y>cv.height+10){b.y=-10;b.x=Math.random()*cv.width;} cx.save(); cx.translate(b.x,b.y); cx.rotate(b.a); cx.fillStyle=b.c; cx.fillRect(-5,-3,10,6); cx.restore(); } }
+  else bits=[];
+  requestAnimationFrame(frame);
+}
+frame();
+
+/* ========================= BOOT ========================= */
+(function(){
+  const s=load();
+  if(s){ ['nTeams','teams','timeMult','sel','cfg','setupTab'].forEach(k=>{ if(s[k]!=null) S[k]=s[k]; }); S.cfg={...freshState().cfg, ...S.cfg}; if(planValid(s.plan)) S.plan=s.plan; }
+  if(!S.plan) buildPlan(); render();
+})();
+
+</script>
+</body>
+</html>
